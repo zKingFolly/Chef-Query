@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+/*
+  Chef Query theme tokens.
+  Raw values live in --cq-* variables per theme; Tailwind utilities map to them
+  through @theme inline (e.g. bg-surface, text-ink-2, border-line, bg-primary/15).
+  Contrast notes: "ink-3" (muted) and the "*-ink" accent variants are tuned for
+  WCAG AA on their theme's surfaces. Buttons use dark text on orange (on-primary)
+  because white on #FF5A24 fails AA.
+*/
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --cq-bg: #0b0b0b;
+  --cq-surface: #1b1715;
+  --cq-surface-2: #211c19;
+  --cq-card: #1e1a18;
+  --cq-line: #352b25;
+  --cq-ink: #f7f3ef;
+  --cq-ink-2: #a58e7b;
+  --cq-ink-3: #8f8176;
+  --cq-primary: #ff5a24;
+  --cq-primary-hover: #ff7040;
+  --cq-primary-ink: #ff7040;
+  --cq-on-primary: #140c08;
+  --cq-lime: #b6e52b;
+  --cq-lime-ink: #b6e52b;
+  --cq-success: #a8d849;
+  --cq-danger: #ef5350;
+  --cq-glow: 16%;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --cq-bg: #f7f4f0;
+  --cq-surface: #ffffff;
+  --cq-surface-2: #f0ebe5;
+  --cq-card: #f4f0ec;
+  --cq-line: #e5dcd3;
+  --cq-ink: #241d19;
+  --cq-ink-2: #76665b;
+  --cq-ink-3: #7f7064;
+  --cq-primary: #f4511e;
+  --cq-primary-hover: #e74716;
+  --cq-primary-ink: #b83a12;
+  --cq-on-primary: #1a0f0a;
+  --cq-lime: #8baf1c;
+  --cq-lime-ink: #5a7310;
+  --cq-success: #4f7a12;
+  --cq-danger: #c62828;
+  --cq-glow: 10%;
+}
+
+[data-theme="charcoal"] {
+  color-scheme: dark;
+  --cq-bg: #10100f;
+  --cq-surface: #191614;
+  --cq-surface-2: #24201d;
+  --cq-card: #211c19;
+  --cq-line: #3b3029;
+  --cq-ink: #f7f3ef;
+  --cq-ink-2: #aa9585;
+  --cq-ink-3: #938476;
+  --cq-primary: #ff602b;
+  --cq-primary-hover: #ff7645;
+  --cq-primary-ink: #ff7645;
+  --cq-on-primary: #140c08;
+  --cq-lime: #b6e52b;
+  --cq-lime-ink: #b6e52b;
+  --cq-success: #a8d849;
+  --cq-danger: #ef5350;
+  --cq-glow: 12%;
+}
+
+@theme inline {
+  --color-bg: var(--cq-bg);
+  --color-surface: var(--cq-surface);
+  --color-surface-2: var(--cq-surface-2);
+  --color-card: var(--cq-card);
+  --color-line: var(--cq-line);
+  --color-ink: var(--cq-ink);
+  --color-ink-2: var(--cq-ink-2);
+  --color-ink-3: var(--cq-ink-3);
+  --color-primary: var(--cq-primary);
+  --color-primary-hover: var(--cq-primary-hover);
+  --color-primary-ink: var(--cq-primary-ink);
+  --color-on-primary: var(--cq-on-primary);
+  --color-lime: var(--cq-lime);
+  --color-lime-ink: var(--cq-lime-ink);
+  --color-success: var(--cq-success);
+  --color-danger: var(--cq-danger);
+}
+
+@theme {
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* One radius scale: field < card < panel */
+  --radius-field: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+
+  --tracking-display: -0.035em;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* sticky landing header */
+  }
+
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--cq-primary) 35%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cq-primary);
+    outline-offset: 3px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@layer components {
+  /* Small uppercase label used for badges, eyebrows and discovery tags */
+  .label-caps {
+    @apply text-[0.6875rem] font-semibold tracking-[0.14em] uppercase;
+  }
+
+  /* Soft stove-light glow in the page corner (from the reference screenshots) */
+  .corner-glow {
+    position: fixed;
+    top: -18rem;
+    right: -16rem;
+    width: 44rem;
+    height: 44rem;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--cq-primary) var(--cq-glow), transparent) 0%,
+      transparent 65%
+    );
+  }
+
+  .skip-link {
+    @apply absolute top-3 left-3 z-100 -translate-y-20 rounded-field bg-primary px-4 py-2 font-semibold text-on-primary transition-transform focus:translate-y-0;
+  }
+}
+
+/* Scroll fade-and-rise (Reveal component). Content is fully visible when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Slow category marquee; pauses on hover/focus; becomes a static scroll row for reduced motion. */
+@keyframes cq-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  width: max-content;
+  animation: cq-marquee 70s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-dup {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -15,7 +15,7 @@ export default function AppLayout() {
       <main
         id="main"
         tabIndex={-1}
-        className="relative z-10 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:pb-0 md:pl-[88px]"
+        className="relative z-10 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:pb-0 md:pl-[88px] print:p-0"
       >
         <Outlet />
       </main>

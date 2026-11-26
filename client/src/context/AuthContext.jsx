@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authService from '../services/authService';
+import { useTheme } from './ThemeContext';
 
 const AuthContext = createContext(null);
 
@@ -36,9 +37,22 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (patch) => {
+    const result = await authService.updateProfile(patch);
+    setUser(result.user);
+    return result.user;
+  }, []);
+
+  // A theme saved to the account (Settings) follows the user to any device on sign-in.
+  const { setTheme } = useTheme();
+  const accountTheme = user?.themePreference;
+  useEffect(() => {
+    if (accountTheme) setTheme(accountTheme);
+  }, [accountTheme, setTheme]);
+
   const value = useMemo(
-    () => ({ user, status, isAuthenticated: Boolean(user), login, signup, logout }),
-    [user, status, login, signup, logout],
+    () => ({ user, status, isAuthenticated: Boolean(user), login, signup, logout, updateProfile }),
+    [user, status, login, signup, logout, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

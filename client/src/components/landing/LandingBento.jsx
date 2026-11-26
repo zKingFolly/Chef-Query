@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { FolderHeart, Minus, Plus, Replace } from 'lucide-react';
-import { formatQuantity, formatUnit, scaleQuantity } from '../../lib/scaling';
+import { formatAmount } from '../../lib/scaling';
 import ThemeOptions from '../ThemeOptions';
 import Reveal from '../Reveal';
 
 const BASE_SERVINGS = 4;
 const DEMO_INGREDIENTS = [
-  { name: 'Long-grain parboiled rice', quantity: 3, unit: { one: 'cup', many: 'cups' } },
-  { name: 'Tomato and pepper base', quantity: 2, unit: { one: 'cup', many: 'cups' } },
-  { name: 'Chicken stock', quantity: 2.5, unit: { one: 'cup', many: 'cups' } },
-  { name: 'Vegetable oil', quantity: 1 / 3, unit: { one: 'cup', many: 'cups' } },
-  { name: 'Bay leaves', quantity: 2, countable: true },
-  { name: 'Salt', quantity: null, unit: 'to taste' },
+  { name: 'Long-grain parboiled rice', quantity: 3, unit: 'cup' },
+  { name: 'Tomato and pepper base', quantity: 2, unit: 'cup' },
+  { name: 'Chicken stock', quantity: 2.5, unit: 'cup' },
+  { name: 'Vegetable oil', quantity: 1 / 3, unit: 'cup' },
+  { name: 'Bay leaves', quantity: 2, unit: 'leaf' },
+  { name: 'Salt', quantity: null, unit: 'to-taste' },
 ];
 
 function ScalingTile() {
@@ -55,14 +55,11 @@ function ScalingTile() {
 
       <ul className="mt-5 flex-1">
         {DEMO_INGREDIENTS.map((item) => {
-          const scaled = scaleQuantity(item.quantity, BASE_SERVINGS, servings);
           return (
             <li key={item.name} className="flex items-baseline justify-between gap-4 border-b border-dashed border-line py-3 last:border-0">
               <span className="text-ink">{item.name}</span>
               <span className="shrink-0 font-semibold text-ink-2 tabular-nums">
-                {scaled == null
-                  ? formatUnit(item.unit)
-                  : `${formatQuantity(scaled, { countable: item.countable })} ${formatUnit(item.unit, scaled)}`.trim()}
+                {formatAmount(item, servings / BASE_SERVINGS)}
               </span>
             </li>
           );

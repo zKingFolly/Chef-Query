@@ -1,4 +1,5 @@
-// Serving-size scaling helpers (landing demo now; recipe detail later).
+// Serving-size scaling helpers (landing demo, recipe detail, Cooking Mode checklist).
+import { UNITS } from './units';
 
 const FRACTIONS = [
   [0, ''],
@@ -11,13 +12,8 @@ const FRACTIONS = [
   [1, ''],
 ];
 
-export function scaleQuantity(quantity, fromServings, toServings) {
-  if (quantity == null || !fromServings) return null;
-  return (quantity * toServings) / fromServings;
-}
-
 /**
- * Formats a scaled quantity for reading in a kitchen.
+ * Formats a number for reading in a kitchen.
  * - `countable` items (eggs, bay leaves) round to whole numbers, minimum 1.
  * - Other values snap to the nearest common fraction (⅛ ¼ ⅓ ½ ⅔ ¾); tiny amounts show as ⅛.
  */
@@ -36,9 +32,21 @@ export function formatQuantity(value, { countable = false } = {}) {
   return `${whole || ''}${nearest[1]}`;
 }
 
-/** Picks singular/plural unit text: unit = { one: 'cup', many: 'cups' } or a plain string. */
-export function formatUnit(unit, value) {
-  if (!unit) return '';
-  if (typeof unit === 'string') return unit;
-  return value != null && value <= 1 ? unit.one : unit.many;
+/**
+ * "2½ cups", "800 g", "3", "to taste" for an ingredient { quantity, unit },
+ * scaled by `factor` (targetServings / recipeServings).
+ */
+export function formatAmount({ quantity, unit }, factor = 1) {
+  const definition = UNITS[unit] ?? { one: unit ?? '', many: unit ?? '' };
+  if (quantity == null) return definition.one;
+
+  const value = quantity * factor;
+  let amount;
+  if (definition.metric) {
+    amount = value >= 20 ? String(Math.round(value / 5) * 5) : String(Math.round(value * 10) / 10);
+  } else {
+    amount = formatQuantity(value, { countable: definition.countable });
+  }
+  const label = value <= 1 ? definition.one : definition.many;
+  return label ? `${amount} ${label}` : amount;
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_THEME, THEME_STORAGE_KEY, isThemeId } from '../lib/themes';
 
 const ThemeContext = createContext(null);
@@ -21,10 +21,11 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
-  const value = useMemo(
-    () => ({ theme, setTheme: (next) => isThemeId(next) && setTheme(next) }),
-    [theme],
-  );
+  // Stable setter: effects elsewhere (account theme sync) depend on it.
+  const safeSetTheme = useCallback((next) => {
+    if (isThemeId(next)) setTheme(next);
+  }, []);
+  const value = useMemo(() => ({ theme, setTheme: safeSetTheme }), [theme, safeSetTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

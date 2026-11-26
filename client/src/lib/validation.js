@@ -13,6 +13,13 @@ export function validateEmail(email = '') {
   return null;
 }
 
+export function validateUsername(username = '') {
+  const handle = username.trim().toLowerCase();
+  if (!handle) return 'Choose a username.';
+  if (!USERNAME_RE.test(handle)) return 'Use 3–20 lowercase letters, numbers or underscores.';
+  return null;
+}
+
 export function validateLogin({ email = '', password = '' }) {
   const errors = {};
   const emailError = validateEmail(email);
@@ -27,9 +34,8 @@ export function validateSignup({ fullName = '', username = '', email = '', passw
   if (!name) errors.fullName = 'Enter your full name.';
   else if (name.length < 2) errors.fullName = 'Name must be at least 2 characters.';
 
-  const handle = username.trim().toLowerCase();
-  if (!handle) errors.username = 'Choose a username.';
-  else if (!USERNAME_RE.test(handle)) errors.username = 'Use 3–20 lowercase letters, numbers or underscores.';
+  const usernameError = validateUsername(username);
+  if (usernameError) errors.username = usernameError;
 
   const emailError = validateEmail(email);
   if (emailError) errors.email = emailError;

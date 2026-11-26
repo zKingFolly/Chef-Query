@@ -170,6 +170,18 @@
     );
   }
 
+  /* Horizontal rail that starts in line with the max-w-7xl container but bleeds to the screen edge */
+  .rail-inset {
+    --rail-inset: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
+    padding-inline: var(--rail-inset);
+    scroll-padding-inline: var(--rail-inset);
+  }
+  @media (min-width: 40rem) {
+    .rail-inset {
+      --rail-inset: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+    }
+  }
+
   .skip-link {
     @apply absolute top-3 left-3 z-100 -translate-y-20 rounded-field bg-primary px-4 py-2 font-semibold text-on-primary transition-transform focus:translate-y-0;
   }
@@ -188,6 +200,40 @@
   .reveal[data-shown="true"] {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Toasts and Cooking Mode step changes */
+@keyframes cq-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.toast-in,
+.step-in {
+  animation: cq-rise-in 0.25s ease-out;
+}
+
+/* Print: always print on warm paper colours, whatever the theme */
+@media print {
+  :root,
+  [data-theme] {
+    --cq-bg: #ffffff;
+    --cq-surface: #ffffff;
+    --cq-surface-2: #f4f0ec;
+    --cq-card: #ffffff;
+    --cq-line: #d9cfc5;
+    --cq-ink: #1a1411;
+    --cq-ink-2: #4f443c;
+    --cq-ink-3: #6b5f56;
+    --cq-primary: #c2410c;
+    --cq-primary-ink: #9a3412;
+    --cq-on-primary: #ffffff;
+    --cq-lime-ink: #4d6310;
+  }
+  .corner-glow {
+    display: none;
   }
 }
 

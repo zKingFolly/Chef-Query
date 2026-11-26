@@ -3,7 +3,7 @@ import { useTheme } from '../context/ThemeContext';
 import { THEMES } from '../lib/themes';
 
 /** Native radio group (arrow keys work), reused by the theme menu and Settings. */
-export default function ThemeOptions({ name = 'theme', compact = false }) {
+export default function ThemeOptions({ name = 'theme', compact = false, onChange }) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -24,7 +24,10 @@ export default function ThemeOptions({ name = 'theme', compact = false }) {
                 name={name}
                 value={option.id}
                 checked={selected}
-                onChange={() => setTheme(option.id)}
+                onChange={() => {
+                  setTheme(option.id);
+                  onChange?.(option.id);
+                }}
                 className="sr-only"
               />
               <span

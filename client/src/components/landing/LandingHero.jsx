@@ -1,78 +1,29 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, Timer } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Timer } from 'lucide-react';
+import SearchBar from '../SearchBar';
 import { CATEGORIES } from '../../lib/categories';
+import { PALETTES } from '../../lib/plateArt';
+import PlateArt from '../PlateArt';
 import Button from '../ui/Button';
 
-// CSS-painted plates stand in for photography until real food photos are supplied.
-// Colours evoke each dish; flecks are layered radial gradients.
+// Painted plates stand in for photography until real food photos are supplied (lib/plateArt).
 const PLATES = [
-  {
-    name: 'Jollof rice',
-    tag: 'Rice dish',
-    note: 'Rice cooked in a smoky tomato and pepper base',
-    rim: '#efe6da',
-    food: `radial-gradient(circle at 32% 38%, #f4b740 0 3%, transparent 4%),
-      radial-gradient(circle at 64% 30%, #6f9a25 0 3%, transparent 4%),
-      radial-gradient(circle at 55% 66%, #f4b740 0 2.5%, transparent 3.5%),
-      radial-gradient(circle at 30% 64%, #6f9a25 0 2.5%, transparent 3.5%),
-      radial-gradient(circle at 40% 35%, #ef6a2c, #c23e12 58%, #842707 100%)`,
-    className: 'rotate-[-3deg]',
-  },
-  {
-    name: 'Egusi soup',
-    tag: 'Soups & stews',
-    note: 'Ground melon seeds with leafy greens',
-    rim: '#2a221d',
-    food: `radial-gradient(circle at 30% 40%, #3f6e1b 0 5%, transparent 6%),
-      radial-gradient(circle at 66% 56%, #3f6e1b 0 6%, transparent 7%),
-      radial-gradient(circle at 50% 28%, #b53a16 0 3%, transparent 4%),
-      radial-gradient(circle at 45% 45%, #e3c35a, #c99a2a 60%, #8d6414 100%)`,
-    className: 'translate-y-14 rotate-[2.5deg]',
-  },
-  {
-    name: 'Efo riro',
-    tag: 'Soups & stews',
-    note: 'Rich spinach stew, Yoruba style',
-    rim: '#efe6da',
-    food: `radial-gradient(circle at 36% 34%, #d4471b 0 4%, transparent 5%),
-      radial-gradient(circle at 62% 62%, #d4471b 0 3%, transparent 4%),
-      radial-gradient(circle at 58% 36%, #8bb53a 0 4%, transparent 5%),
-      radial-gradient(circle at 42% 42%, #4d7f26, #2e561a 60%, #1a3510 100%)`,
-    className: '-translate-y-2 rotate-[1.5deg]',
-  },
-  {
-    name: 'Moi moi',
-    tag: 'Beans & legumes',
-    note: 'Steamed pudding of blended beans and peppers',
-    rim: '#3c6a26',
-    food: `radial-gradient(circle at 44% 40%, #f6b27a 0 10%, transparent 30%),
-      radial-gradient(circle at 46% 46%, #ea8a4e, #d26a31 62%, #a44c1e 100%)`,
-    className: 'translate-y-10 rotate-[-2deg]',
-  },
+  { name: 'Jollof rice', tag: 'Rice dish', note: 'Rice cooked in a smoky tomato and pepper base', palette: 'jollof', className: 'rotate-[-3deg]' },
+  { name: 'Egusi soup', tag: 'Soups & stews', note: 'Ground melon seeds with leafy greens', palette: 'egusi', className: 'translate-y-14 rotate-[2.5deg]' },
+  { name: 'Efo riro', tag: 'Soups & stews', note: 'Rich spinach stew, Yoruba style', palette: 'greens', className: '-translate-y-2 rotate-[1.5deg]' },
+  { name: 'Moi moi', tag: 'Beans & legumes', note: 'Steamed pudding of blended beans and peppers', palette: 'moimoi', className: 'translate-y-10 rotate-[-2deg]' },
 ];
-
-function Plate({ rim, food }) {
-  return (
-    <div
-      className="aspect-square rounded-full p-[9%] shadow-[inset_0_-6px_14px_rgba(0,0,0,0.25)]"
-      style={{ background: rim }}
-    >
-      <div className="size-full rounded-full shadow-[inset_0_4px_12px_rgba(0,0,0,0.35)]" style={{ background: food }} />
-    </div>
-  );
-}
 
 function DishCollage() {
   return (
     <div className="relative mx-auto w-full max-w-136 pb-14" aria-hidden="true">
       <div className="grid grid-cols-2 gap-4 sm:gap-5">
-        {PLATES.map((plate) => (
+        {PLATES.map((plate, index) => (
           <figure
             key={plate.name}
             className={`rounded-panel border border-line bg-surface p-3.5 shadow-xl shadow-black/20 sm:p-5 ${plate.className}`}
           >
-            <Plate rim={plate.rim} food={plate.food} />
+            <PlateArt palette={PALETTES[plate.palette]} seed={index} />
             <figcaption className="mt-4">
               <span className="label-caps text-lime-ink">{plate.tag}</span>
               <span className="mt-1 block font-display text-lg leading-tight font-bold sm:text-xl">{plate.name}</span>
@@ -135,15 +86,6 @@ function CategoryStrip() {
 }
 
 export default function LandingHero() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-
-  const handleSearch = (event) => {
-    event.preventDefault();
-    const q = query.trim();
-    navigate(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
-  };
-
   return (
     <>
       <section className="mx-auto grid max-w-7xl gap-12 px-5 pt-8 pb-16 sm:px-8 md:pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pt-14 lg:pb-20">
@@ -160,25 +102,7 @@ export default function LandingHero() {
             Then follow it step by step, and share the dishes you know best.
           </p>
 
-          <form
-            role="search"
-            onSubmit={handleSearch}
-            className="mt-9 flex max-w-xl items-center gap-2 rounded-[1.125rem] border border-line bg-card p-2 transition-colors focus-within:border-primary"
-          >
-            <label htmlFor="hero-search" className="sr-only">
-              Search recipes
-            </label>
-            <Search className="ml-2 size-5 shrink-0 text-ink-3" aria-hidden="true" />
-            <input
-              id="hero-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Try “egusi”, “plantain” or “beans”"
-              className="h-11 min-w-0 flex-1 bg-transparent px-1 text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
-            />
-            <Button type="submit">Search</Button>
-          </form>
+          <SearchBar id="hero-search" className="mt-9 max-w-xl" />
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Button as={Link} to="/discover" size="lg">

@@ -3,32 +3,9 @@
 // this is a throwaway mock. Phase 2 must hash passwords server-side and use a secure
 // session (e.g. an httpOnly cookie). Do not reuse this storage approach.
 
-import { validateEmail, validateLogin, validateSignup, hasErrors } from '../lib/validation';
-import { ApiError, createId, readStore, removeStore, simulateRequest, writeStore } from './mockApi';
-
-const USERS_KEY = 'cq-mock-users';
-const SESSION_KEY = 'cq-mock-session';
-
-const SEED_USERS = [
-  {
-    id: 'usr_demo',
-    fullName: 'Demo Cook',
-    username: 'democook',
-    email: 'demo@chefquery.test',
-    password: 'cookwell123',
-    avatarUrl: null,
-    bio: 'Testing account for the Chef Query frontend.',
-    joinedAt: '2026-09-14T10:00:00.000Z',
-    themePreference: null,
-  },
-];
-
-function getUsers() {
-  const users = readStore(USERS_KEY, null);
-  if (users) return users;
-  writeStore(USERS_KEY, SEED_USERS);
-  return SEED_USERS;
-}
+import { validateEmail, validateLogin, validateSignup, validateUsername, hasErrors } from '../lib/validation';
+import { ApiError, createId, simulateRequest } from './mockApi';
+import { clearSession, getSession, getUserRecords as getUsers, saveUserRecords, setSession } from './mockDb';
 
 function toPublicUser(user) {
   if (!user) return null;
@@ -38,7 +15,7 @@ function toPublicUser(user) {
 
 function startSession(user) {
   const token = createId('tok');
-  writeStore(SESSION_KEY, { userId: user.id, token });
+  setSession({ userId: user.id, token });
   return { user: toPublicUser(user), token };
 }
 
@@ -49,7 +26,7 @@ function validationError(fields) {
 /** Returns the signed-in user, or null. Proposed: GET /api/auth/me */
 export async function getCurrentUser() {
   await simulateRequest({ latency: [120, 300], canFail: false });
-  const session = readStore(SESSION_KEY, null);
+  const session = getSession();
   if (!session) return null;
   return toPublicUser(getUsers().find((u) => u.id === session.userId));
 }
@@ -98,14 +75,62 @@ export async function signup({ fullName, username, email, password }) {
     joinedAt: new Date().toISOString(),
     themePreference: null,
   };
-  writeStore(USERS_KEY, [...users, user]);
+  saveUserRecords([...users, user]);
   return startSession(user);
+}
+
+/**
+ * Proposed: PATCH /api/me { fullName?, username?, bio?, avatarUrl?, themePreference? } -> 200 { user }
+ * Only the fields sent are changed. 409 if the username is taken.
+ */
+export async function updateProfile(patch) {
+  const { userId } = getSession() ?? {};
+  if (!userId) throw new ApiError('Sign in to do that.', { status: 401, code: 'UNAUTHENTICATED' });
+  const users = getUsers();
+  const current = users.find((u) => u.id === userId);
+  const next = { ...current };
+  const fields = {};
+
+  if ('fullName' in patch) {
+    const name = String(patch.fullName ?? '').trim();
+    if (name.length < 2) fields.fullName = 'Name must be at least 2 characters.';
+    next.fullName = name;
+  }
+  if ('username' in patch) {
+    const handle = String(patch.username ?? '').trim().toLowerCase();
+    const error = validateUsername(handle);
+    if (error) fields.username = error;
+    else if (users.some((u) => u.id !== userId && u.username === handle)) fields.username = 'That username is taken.';
+    next.username = handle;
+  }
+  if ('bio' in patch) {
+    const bio = String(patch.bio ?? '').trim();
+    if (bio.length > 200) fields.bio = 'Keep your bio under 200 characters.';
+    next.bio = bio;
+  }
+  if ('avatarUrl' in patch) next.avatarUrl = patch.avatarUrl || null;
+  if ('themePreference' in patch) {
+    if (![null, 'dark', 'light', 'charcoal'].includes(patch.themePreference)) fields.themePreference = 'Unknown theme.';
+    next.themePreference = patch.themePreference;
+  }
+  if (hasErrors(fields)) {
+    const conflict = fields.username === 'That username is taken.';
+    throw new ApiError(conflict ? 'That username is taken.' : 'Check the highlighted fields.', {
+      status: conflict ? 409 : 400,
+      code: conflict ? 'CONFLICT' : 'VALIDATION_ERROR',
+      fields,
+    });
+  }
+
+  await simulateRequest();
+  saveUserRecords(users.map((u) => (u.id === userId ? next : u)));
+  return { user: toPublicUser(next) };
 }
 
 /** Proposed: POST /api/auth/logout -> 204 */
 export async function logout() {
   await simulateRequest({ latency: [100, 250], canFail: false });
-  removeStore(SESSION_KEY);
+  clearSession();
 }
 
 /**

@@ -23,10 +23,17 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-/** Login / Sign Up: signed-in users are sent on to the app. */
+/**
+ * Login / Sign Up: signed-in users are sent on. This also runs the moment a login succeeds,
+ * so it must honour `state.from` (where the user was before signing in), not just /discover.
+ */
 export function PublicOnly() {
   const { status, isAuthenticated } = useAuth();
+  const location = useLocation();
   if (status === 'loading') return <FullPageLoader />;
-  if (isAuthenticated) return <Navigate to="/discover" replace />;
+  if (isAuthenticated) {
+    const from = typeof location.state?.from === 'string' ? location.state.from : '/discover';
+    return <Navigate to={from} replace />;
+  }
   return <Outlet />;
 }

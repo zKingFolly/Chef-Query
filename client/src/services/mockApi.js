@@ -1,7 +1,7 @@
 // Helpers shared by mock services. Phase 2 replaces the services' internals with
 // real fetch calls; ApiError keeps the same shape so UI error handling is unchanged.
 
-const FAIL_RATE = Number(import.meta.env.VITE_MOCK_FAIL_RATE || 0);
+const FAIL_RATE = Number(import.meta.env?.VITE_MOCK_FAIL_RATE || 0);
 
 export class ApiError extends Error {
   constructor(message, { status = 500, code = 'SERVER_ERROR', fields } = {}) {

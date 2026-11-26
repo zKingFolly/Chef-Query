@@ -50,7 +50,7 @@ function RailLink({ to, label, icon: Icon }) {
 
 export default function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center border-r border-line bg-surface py-5 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[88px] flex-col items-center border-r border-line bg-surface py-5 md:flex print:hidden">
       <Link to="/discover" aria-label="Chef Query, Discover" className="mb-7 rounded-xl">
         <Logo showWordmark={false} />
       </Link>

@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
+import { motion } from 'motion/react';
 import Logo from '../Logo';
 import ThemeMenu from '../ThemeMenu';
 import AccountMenu from '../AccountMenu';
@@ -17,6 +18,8 @@ function RailTooltip({ label }) {
   );
 }
 
+const RAIL_SPRING = { type: 'spring', stiffness: 460, damping: 36 };
+
 function RailLink({ to, label, icon: Icon }) {
   return (
     <li className="group relative">
@@ -26,20 +29,31 @@ function RailLink({ to, label, icon: Icon }) {
         end={to === '/recipes/new'}
         className={({ isActive }) =>
           `grid size-12 place-items-center rounded-2xl transition-colors duration-150 ${
-            isActive ? 'bg-primary/14 text-primary-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink'
+            isActive ? 'text-primary-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink'
           }`
         }
       >
         {({ isActive }) => (
           <>
-            {/* Accent bar on the rail's outer edge: 88px rail, 48px item => 20px offset */}
-            <span
-              aria-hidden="true"
-              className={`absolute top-1/2 -left-5 h-7 w-1 -translate-y-1/2 rounded-r-full bg-primary transition-opacity duration-150 ${
-                isActive ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-            <Icon className="size-5.5" strokeWidth={isActive ? 2 : 1.6} aria-hidden="true" />
+            {isActive && (
+              <>
+                {/* Both glide to the newly active item (shared layout animation) */}
+                <motion.span
+                  layoutId="rail-active-bg"
+                  transition={RAIL_SPRING}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-2xl bg-primary/14"
+                />
+                {/* Accent bar on the rail's outer edge: 88px rail, 48px item => 20px offset */}
+                <motion.span
+                  layoutId="rail-active-edge"
+                  transition={RAIL_SPRING}
+                  aria-hidden="true"
+                  className="absolute top-2.5 -left-5 h-7 w-1 rounded-r-full bg-primary"
+                />
+              </>
+            )}
+            <Icon className="relative size-5.5" strokeWidth={isActive ? 2 : 1.6} aria-hidden="true" />
           </>
         )}
       </NavLink>

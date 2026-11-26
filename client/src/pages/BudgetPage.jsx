@@ -43,7 +43,7 @@ function BudgetResult({ result, over }) {
       <div className="grid gap-4 sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:gap-5">
         <RecipeImage recipe={recipe} className="hidden w-full sm:block" />
         <div className="min-w-0">
-          <h3 className="text-xl leading-tight font-bold sm:text-2xl">
+          <h3 className="text-xl leading-[1.3] font-bold sm:text-2xl">
             <Link
               to={`/recipes/${recipe.slug}`}
               className="outline-none transition-colors group-hover:text-primary-ink after:absolute after:inset-0 after:rounded-panel"
@@ -170,7 +170,7 @@ export default function BudgetPage() {
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-12 sm:px-8 md:pt-12 lg:px-12">
       <header className="max-w-3xl">
         <p className="label-caps text-lime-ink">Budget Meals</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">
+        <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">
           Meals that fit what you <span className="text-primary-ink">can spend.</span>
         </h1>
       </header>

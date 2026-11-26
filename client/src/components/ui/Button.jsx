@@ -29,7 +29,7 @@ export default function Button({
   const isButton = Component === 'button';
   return (
     <Component
-      className={`inline-flex shrink-0 items-center justify-center rounded-field font-semibold transition-[background-color,border-color,color,filter] duration-150 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-field font-semibold transition-[background-color,border-color,color,filter,scale] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-55 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...(isButton && { type: props.type ?? 'button', disabled: disabled || loading })}
       aria-busy={loading || undefined}
       {...props}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 
 /**
  * Ingredients as removable chips (Explore filter, What's In My Kitchen?).
@@ -40,19 +41,29 @@ export default function IngredientChipInput({ id, label, value, onChange, placeh
         {label}
       </label>
       <div className="flex flex-wrap items-center gap-2 rounded-field border border-line bg-card p-2 transition-colors focus-within:border-primary">
-        {value.map((item) => (
-          <span key={item} className="inline-flex items-center gap-1 rounded-lg bg-lime/15 py-1 pr-1 pl-2.5 text-sm font-semibold text-lime-ink">
-            {item}
-            <button
-              type="button"
-              onClick={() => remove(item)}
-              aria-label={`Remove ${item}`}
-              className="grid size-6 place-items-center rounded-md transition-colors hover:bg-lime/20"
+        <AnimatePresence initial={false}>
+          {value.map((item) => (
+            <motion.span
+              key={item}
+              layout
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.15 } }}
+              transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+              className="inline-flex items-center gap-1 rounded-lg bg-lime/15 py-1 pr-1 pl-2.5 text-sm font-semibold text-lime-ink"
             >
-              <X className="size-3.5" aria-hidden="true" />
-            </button>
-          </span>
-        ))}
+              {item}
+              <button
+                type="button"
+                onClick={() => remove(item)}
+                aria-label={`Remove ${item}`}
+                className="grid size-6 place-items-center rounded-md transition-colors hover:bg-lime/20"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
+            </motion.span>
+          ))}
+        </AnimatePresence>
         <input
           id={id}
           value={draft}

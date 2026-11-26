@@ -172,7 +172,7 @@ export default function ExplorePage() {
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-12 sm:px-8 md:pt-12 lg:px-12">
       <header>
         <p className="label-caps text-lime-ink">Explore</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">Search recipes</h1>
+        <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">Search recipes</h1>
         <SearchBar
           key={filters.q}
           id="explore-search"

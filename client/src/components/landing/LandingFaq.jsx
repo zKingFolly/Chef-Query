@@ -27,7 +27,7 @@ export default function LandingFaq() {
     <section id="faq" aria-labelledby="faq-title" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
       <Reveal className="lg:sticky lg:top-28 lg:self-start">
         <p className="label-caps text-lime-ink">FAQ</p>
-        <h2 id="faq-title" className="mt-4 text-4xl leading-[0.98] font-bold sm:text-6xl">
+        <h2 id="faq-title" className="mt-4 text-4xl leading-[1.3] font-bold sm:text-5xl">
           Questions, answered plainly.
         </h2>
       </Reveal>

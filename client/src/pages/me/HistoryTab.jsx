@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { LIST_ITEM } from '../../lib/motion';
 import { useToast } from '../../context/ToastContext';
 import useAsync from '../../hooks/useAsync';
 import { clearHistory, getHistory, removeHistoryEntry } from '../../services/historyService';
@@ -102,8 +104,9 @@ export default function HistoryTab() {
             </p>
           ) : (
             <ul className="mt-4">
+              <AnimatePresence initial={false}>
               {views.map(({ id, at, recipe }) => (
-                <li key={id} className="flex items-center gap-3 border-b border-dashed border-line py-3 last:border-0">
+                <motion.li key={id} {...LIST_ITEM} className="flex items-center gap-3 border-b border-dashed border-line py-3 last:border-0">
                   <Link to={`/recipes/${recipe.slug}`} className="group flex min-w-0 flex-1 items-center gap-4 rounded-card">
                     <RecipeImage recipe={recipe} className="w-12 shrink-0" />
                     <span className="min-w-0">
@@ -116,8 +119,9 @@ export default function HistoryTab() {
                     </span>
                   </Link>
                   <RemoveButton label={`Remove ${recipe.title} from history`} onClick={() => removeOne(id)} />
-                </li>
+                </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
           )}
         </section>
@@ -128,8 +132,9 @@ export default function HistoryTab() {
             <p className="mt-4 text-ink-2">Searches you make in Explore will appear here.</p>
           ) : (
             <ul className="mt-4">
+              <AnimatePresence initial={false}>
               {searches.map(({ id, at, query }) => (
-                <li key={id} className="flex items-center gap-3 border-b border-dashed border-line py-2 last:border-0">
+                <motion.li key={id} {...LIST_ITEM} className="flex items-center gap-3 border-b border-dashed border-line py-2 last:border-0">
                   <Link to={`/explore?q=${encodeURIComponent(query)}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1.5">
                     <Search className="size-4 shrink-0 text-ink-3" aria-hidden="true" />
                     <span className="truncate font-medium text-ink group-hover:text-primary-ink">{query}</span>
@@ -138,8 +143,9 @@ export default function HistoryTab() {
                     </time>
                   </Link>
                   <RemoveButton label={`Remove search “${query}”`} onClick={() => removeOne(id)} />
-                </li>
+                </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
           )}
         </section>

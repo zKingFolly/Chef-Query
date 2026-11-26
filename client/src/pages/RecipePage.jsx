@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ChefHat, FolderPlus, Heart, Lock, Pencil, Printer, Share2, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -123,7 +124,16 @@ function RecipeActions({ recipe, cookHref }) {
           aria-pressed={favourite.saved}
           className={`${iconButton} ${favourite.saved ? 'border-primary/60 bg-primary/10 text-primary-ink' : ''}`}
         >
-          <Heart className={`size-5 ${favourite.saved ? 'fill-current' : ''}`} aria-hidden="true" />
+          {/* Re-keyed on change so the heart pops each time it is saved */}
+          <motion.span
+            key={favourite.saved ? 'saved' : 'unsaved'}
+            initial={favourite.saved ? { scale: 0.4 } : false}
+            animate={{ scale: [null, 1.25, 1] }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="inline-flex"
+          >
+            <Heart className={`size-5 ${favourite.saved ? 'fill-current' : ''}`} aria-hidden="true" />
+          </motion.span>
           {favourite.saved ? 'Saved' : 'Save'}
         </button>
       )}
@@ -201,7 +211,7 @@ function RecipeView({ recipe }) {
               {getCategoryLabel(recipe.category)}
             </Link>
           )}
-          <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">{recipe.title}</h1>
+          <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">{recipe.title}</h1>
           <p className="mt-5 max-w-xl text-lg text-ink-2">{recipe.description}</p>
 
           <div className="mt-6 flex flex-wrap gap-2">

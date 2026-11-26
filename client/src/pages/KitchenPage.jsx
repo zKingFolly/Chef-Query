@@ -44,7 +44,7 @@ function KitchenResult({ result, haveCount }) {
             <Clock className="size-3.5" aria-hidden="true" /> {formatDuration(recipe.totalTime)}
           </p>
         </div>
-        <h3 className="mt-1 text-2xl leading-tight font-bold">
+        <h3 className="mt-1 text-2xl leading-[1.3] font-bold">
           <Link
             to={`/recipes/${recipe.slug}`}
             className="outline-none transition-colors group-hover:text-primary-ink after:absolute after:inset-0 after:rounded-panel"
@@ -146,7 +146,7 @@ export default function KitchenPage() {
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-12 sm:px-8 md:pt-12 lg:px-12">
       <header className="max-w-3xl">
         <p className="label-caps text-lime-ink">What&apos;s In My Kitchen?</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">
+        <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">
           Cook with what you <span className="text-primary-ink">already have.</span>
         </h1>
       </header>

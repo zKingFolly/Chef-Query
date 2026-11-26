@@ -1,22 +1,14 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import FullPageLoader from './FullPageLoader';
-
-function InlineLoader() {
-  return (
-    <div className="grid min-h-[50vh] place-items-center" role="status" aria-live="polite">
-      <span className="size-8 animate-spin rounded-full border-2 border-line border-t-primary" aria-hidden="true" />
-      <span className="sr-only">Checking your account</span>
-    </div>
-  );
-}
+import InlineLoader from './InlineLoader';
 
 /** Account-only pages. Signed-out users go to Login and come back afterwards. */
 export function RequireAuth() {
   const { status, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (status === 'loading') return <InlineLoader />;
+  if (status === 'loading') return <InlineLoader label="Checking your account" />;
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }

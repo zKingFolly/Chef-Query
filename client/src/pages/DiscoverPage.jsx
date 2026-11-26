@@ -209,7 +209,7 @@ function RecentlyAdded() {
       <aside className="flex flex-col justify-between gap-8 rounded-panel bg-primary p-7 text-on-primary sm:p-8">
         <SquarePlus className="size-8" strokeWidth={1.6} aria-hidden="true" />
         <div>
-          <h2 className="text-3xl leading-tight font-bold">Got a recipe your family swears by?</h2>
+          <h2 className="text-3xl leading-[1.3] font-bold">Got a recipe your family swears by?</h2>
           <p className="mt-3 font-medium opacity-80">Write it down with real quantities and clear steps. Save it as a draft until it&apos;s ready.</p>
           <Link
             to="/recipes/new"
@@ -230,7 +230,7 @@ export default function DiscoverPage() {
     <div className="mx-auto flex max-w-7xl flex-col gap-14 px-5 pt-8 pb-12 sm:px-8 md:gap-20 md:pt-12 lg:px-12">
       <header className="max-w-3xl">
         <p className="label-caps text-ink-3">{greeting(user?.fullName)}</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">
+        <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">
           What are we cooking <span className="text-primary-ink">today?</span>
         </h1>
         <SearchBar id="discover-search" className="mt-7" />

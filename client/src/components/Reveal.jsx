@@ -1,38 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 
-/** Gentle fade-and-rise when scrolled into view. CSS disables it for reduced motion (see .reveal). */
-export default function Reveal({ as: Tag = 'div', delay = 0, className = '', style, children, ...props }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+const EASE = [0.2, 0.7, 0.2, 1];
 
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || !('IntersectionObserver' in window)) {
-      setShown(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+/**
+ * Gentle fade-and-rise when scrolled into view (once). Movement is switched off for people who
+ * prefer reduced motion (MotionConfig in main.jsx), leaving a plain fade.
+ * `as` picks the element: "div" (default), "li", "section", ...
+ */
+export default function Reveal({ as = 'div', delay = 0, children, ...props }) {
+  const Component = motion[as];
   return (
-    <Tag
-      ref={ref}
-      data-shown={shown}
-      className={`reveal ${className}`}
-      style={delay ? { ...style, '--reveal-delay': `${delay}ms` } : style}
+    <Component
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+      transition={{ duration: 0.7, ease: EASE, delay: delay / 1000 }}
       {...props}
     >
       {children}
-    </Tag>
+    </Component>
   );
 }

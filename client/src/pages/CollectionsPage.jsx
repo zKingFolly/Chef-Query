@@ -28,7 +28,7 @@ export default function CollectionsPage() {
       <header className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
           <p className="label-caps text-lime-ink">Your kitchen</p>
-          <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">Collections</h1>
+          <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">Collections</h1>
           <p className="mt-4 max-w-lg text-ink-2">
             Group saved recipes however you think: by occasion, by budget, by who taught you.
           </p>

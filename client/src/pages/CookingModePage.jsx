@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Check, ChevronLeft, ChevronRight, ListChecks, Pause, PartyPopper, Play, RotateCcw, Timer, X } from 'lucide-react';
 import useRecipe from '../hooks/useRecipe';
@@ -27,7 +28,7 @@ function TimerPanel({ step, index, timer }) {
         <Timer className="size-4" aria-hidden="true" />
         {status === 'done' ? "Time's up" : `Timer · ${step.timerMinutes} min`}
       </p>
-      <p className="mt-2 font-display text-6xl font-bold tabular-nums sm:text-7xl">{formatClock(remaining)}</p>
+      <p className="mt-2 font-display text-5xl font-bold tabular-nums sm:text-6xl">{formatClock(remaining)}</p>
       <div className="mt-5 flex flex-wrap gap-2.5">
         {status === 'idle' && (
           <button type="button" onClick={() => timer.start(index, step.timerMinutes)} className={`${timerButton} bg-primary text-on-primary hover:bg-primary-hover`}>
@@ -112,9 +113,17 @@ function Checklist({ recipe, factor, checked, onToggle, onClear }) {
   );
 }
 
+// Steps slide in the direction the cook is moving through the recipe.
+const STEP_MOTION = {
+  enter: (direction) => ({ opacity: 0, x: direction * 40 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.35, ease: [0.2, 0.7, 0.2, 1] } },
+  exit: (direction) => ({ opacity: 0, x: direction * -40, transition: { duration: 0.18, ease: "easeIn" } }),
+};
+
 function CookingSession({ recipe, servings }) {
   const total = recipe.steps.length;
-  const [index, setIndex] = useState(0); // index === total -> finished
+  // index === total -> finished. direction drives which way the step slides (+1 forward, -1 back).
+  const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
   const [panel, setPanel] = useState('steps'); // phones: 'steps' | 'ingredients'
   const [checked, setChecked] = useState(() => new Set());
   const timer = useCountdown();
@@ -122,17 +131,24 @@ function CookingSession({ recipe, servings }) {
   const step = recipe.steps[index];
   const factor = servings / recipe.servings;
 
-  const go = (next) => setIndex(Math.min(total, Math.max(0, next)));
+  const go = useCallback(
+    (next) =>
+      setStep((current) => {
+        const target = Math.min(total, Math.max(0, typeof next === "function" ? next(current.index) : next));
+        return target === current.index ? current : { index: target, direction: target > current.index ? 1 : -1 };
+      }),
+    [total],
+  );
 
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.target.closest?.('input, textarea, select')) return;
-      if (event.key === 'ArrowRight') setIndex((value) => Math.min(total, value + 1));
-      if (event.key === 'ArrowLeft') setIndex((value) => Math.max(0, value - 1));
+      if (event.key === 'ArrowRight') go((value) => value + 1);
+      if (event.key === 'ArrowLeft') go((value) => value - 1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [total]);
+  }, [go]);
 
   const toggleChecked = (id) =>
     setChecked((current) => {
@@ -185,17 +201,23 @@ function CookingSession({ recipe, servings }) {
           aria-valuetext={finished ? 'All steps done' : `Step ${index + 1} of ${total}`}
           className="h-1 bg-surface-2"
         >
-          <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${(Math.min(index + 1, total) / Math.max(total, 1)) * 100}%` }} />
+          <motion.div
+            className="h-full bg-primary"
+            initial={false}
+            animate={{ width: `${(Math.min(index + 1, total) / Math.max(total, 1)) * 100}%` }}
+            transition={{ type: "spring", stiffness: 260, damping: 32 }}
+          />
         </div>
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:py-14">
-        <section className={panel === 'ingredients' ? 'hidden lg:block' : ''}>
+        <section className={`overflow-x-clip ${panel === 'ingredients' ? 'hidden lg:block' : ''}`}>
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
           {finished ? (
-            <div key="done" className="step-in">
+            <motion.div key="done" custom={direction} variants={STEP_MOTION} initial="enter" animate="center" exit="exit">
               <PartyPopper className="size-10 text-lime-ink" strokeWidth={1.6} aria-hidden="true" />
               <p className="label-caps mt-6 text-lime-ink">All {total} steps done</p>
-              <h2 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">Enjoy your {recipe.title.toLowerCase()}.</h2>
+              <h2 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">Enjoy your {recipe.title.toLowerCase()}.</h2>
               <p className="mt-5 max-w-lg text-lg text-ink-2">Thanks for cooking with Chef Query.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button as={Link} to={`/recipes/${recipe.slug}`} size="lg">
@@ -208,21 +230,22 @@ function CookingSession({ recipe, servings }) {
                   Find something else to cook
                 </Button>
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div key={step.id} className="step-in">
+            <motion.div key={step.id} custom={direction} variants={STEP_MOTION} initial="enter" animate="center" exit="exit">
               {/* Only the step itself is announced; the ticking timer below is not. */}
               <div aria-live="polite" aria-atomic="true">
                 <h2 className="label-caps text-lime-ink">
                   Step {index + 1} of {total}
                 </h2>
-                <p className="mt-4 font-display text-3xl leading-snug font-semibold sm:text-4xl lg:text-[2.75rem] lg:leading-[1.2]">
+                <p className="mt-4 text-3xl leading-snug font-semibold sm:text-4xl lg:leading-[1.25]">
                   {step.text}
                 </p>
               </div>
               {step.timerMinutes && <TimerPanel step={step} index={index} timer={timer} />}
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </section>
 
         <aside className={panel === 'steps' ? 'hidden lg:block' : ''}>
@@ -247,7 +270,7 @@ function CookingSession({ recipe, servings }) {
             <button
               type="button"
               onClick={() => {
-                setIndex(timer.stepIndex);
+                go(timer.stepIndex);
                 setPanel('steps');
               }}
               className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${

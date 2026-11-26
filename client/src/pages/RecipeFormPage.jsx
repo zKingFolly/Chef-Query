@@ -91,7 +91,7 @@ function FormSection({ number, title, description, id, error, children }) {
   return (
     <section aria-labelledby={`${id}-title`} id={id} className="scroll-mt-6 border-t border-dashed border-line pt-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
       <div className="mb-6 md:mb-0">
-        <p className="font-display text-5xl leading-none font-bold text-line" aria-hidden="true">
+        <p className="font-display text-4xl leading-none font-bold text-line" aria-hidden="true">
           {String(number).padStart(2, '0')}
         </p>
         <h2 id={`${id}-title`} className="mt-3 text-2xl font-bold">
@@ -250,7 +250,7 @@ function RecipeForm({ existing }) {
     <div className="mx-auto max-w-6xl px-5 pt-8 pb-12 sm:px-8 md:pt-12 lg:px-12">
       <header className="max-w-3xl">
         <p className="label-caps text-lime-ink">{existing ? 'Edit recipe' : 'Share a recipe'}</p>
-        <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">
+        <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">
           {existing ? existing.title : 'Write it down for the next cook.'}
         </h1>
         <p className="mt-4 flex items-center gap-2 text-ink-2">

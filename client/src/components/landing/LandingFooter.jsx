@@ -36,7 +36,7 @@ function FinalCta() {
     <section aria-labelledby="final-cta-title" className="bg-primary text-on-primary">
       <Reveal className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 sm:px-8 md:flex-row md:items-end md:justify-between md:py-20">
         <div>
-          <h2 id="final-cta-title" className="max-w-3xl text-4xl leading-[0.95] font-bold sm:text-6xl">
+          <h2 id="final-cta-title" className="max-w-3xl text-4xl leading-[1.3] font-bold sm:text-5xl">
             Every family has a recipe worth writing down.
           </h2>
           <p className="mt-4 max-w-xl text-lg font-medium opacity-80">

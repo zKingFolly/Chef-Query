@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Check,
@@ -143,7 +144,7 @@ function CookingVisual() {
         <div className="h-full w-[37%] rounded-full bg-primary" />
       </div>
       <p className="label-caps mt-5 text-lime-ink">Step 3 of 8</p>
-      <p className="mt-2 font-display text-2xl leading-snug font-semibold">
+      <p className="mt-2 font-display text-2xl leading-[1.3] font-semibold">
         Fry the tomato and pepper base until it darkens and the oil rises to the top.
       </p>
       <div className="mt-5 flex items-center justify-between rounded-card border border-line bg-card p-4">
@@ -240,7 +241,7 @@ export default function LandingFeatures() {
       <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
           <p className="label-caps text-lime-ink">Four ways in</p>
-          <h2 id="features-title" className="mt-4 max-w-2xl text-4xl leading-[0.95] font-bold sm:text-6xl">
+          <h2 id="features-title" className="mt-4 max-w-2xl text-4xl leading-[1.3] font-bold sm:text-5xl">
             You don&apos;t need to know the name of the dish.
           </h2>
         </div>
@@ -268,18 +269,27 @@ export default function LandingFeatures() {
                 aria-controls="feature-panel"
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveIndex(index)}
-                className={`group flex shrink-0 items-center gap-3 rounded-field border px-4 py-3 text-left transition-colors lg:rounded-none lg:border-0 lg:border-b lg:border-dashed lg:border-line lg:px-2 lg:py-5 ${
-                  selected ? 'border-primary bg-primary/10 lg:bg-transparent' : 'border-line hover:border-ink-3'
+                className={`group relative flex shrink-0 items-center gap-3 rounded-field border px-4 py-3 text-left transition-colors lg:rounded-none lg:border-0 lg:border-b lg:border-dashed lg:border-line lg:py-5 lg:pr-2 lg:pl-5 ${
+                  selected ? 'border-transparent' : 'border-line hover:border-ink-3'
                 }`}
               >
+                {/* Phones: a tinted pill. Desktop: an orange bar. Either way it glides to the chosen tab. */}
+                {selected && (
+                  <motion.span
+                    layoutId="feature-tab-indicator"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-field border border-primary bg-primary/10 lg:inset-y-4 lg:right-auto lg:left-0 lg:w-1 lg:rounded-full lg:border-0 lg:bg-primary"
+                  />
+                )}
                 <Icon
-                  className={`size-5 shrink-0 transition-colors lg:size-6 ${selected ? 'text-primary-ink' : 'text-ink-3 group-hover:text-ink'}`}
+                  className={`relative size-5 shrink-0 transition-colors lg:size-6 ${selected ? 'text-primary-ink' : 'text-ink-3 group-hover:text-ink'}`}
                   strokeWidth={1.7}
                   aria-hidden="true"
                 />
-                <span>
+                <span className="relative">
                   <span
-                    className={`block font-display font-bold whitespace-nowrap transition-colors lg:text-2xl ${
+                    className={`block font-display whitespace-nowrap transition-colors lg:text-2xl ${
                       selected ? 'text-ink' : 'text-ink-2 group-hover:text-ink'
                     }`}
                   >
@@ -288,7 +298,9 @@ export default function LandingFeatures() {
                   <span className="mt-0.5 hidden text-sm text-ink-3 lg:block">{summary}</span>
                 </span>
                 <ArrowRight
-                  className={`ml-auto hidden size-5 text-primary-ink transition-opacity lg:block ${selected ? 'opacity-100' : 'opacity-0'}`}
+                  className={`relative ml-auto hidden size-5 text-primary-ink transition-[opacity,translate] duration-300 lg:block ${
+                    selected ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
+                  }`}
                   aria-hidden="true"
                 />
               </button>
@@ -296,25 +308,32 @@ export default function LandingFeatures() {
           })}
         </div>
 
-        <div
-          id="feature-panel"
-          role="tabpanel"
-          aria-labelledby={`feature-tab-${active.id}`}
-          className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start lg:grid-cols-1 xl:grid-cols-[0.9fr_1.1fr]"
-        >
-          <div>
-            <p className="text-lg text-ink-2">{active.body}</p>
-            <Link
-              to={active.to}
-              className="mt-5 inline-flex items-center gap-1.5 font-semibold text-primary-ink underline-offset-4 hover:underline"
+        <div id="feature-panel" role="tabpanel" aria-labelledby={`feature-tab-${active.id}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active.id}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.2, 0.7, 0.2, 1] } }}
+              exit={{ opacity: 0, y: -10, transition: { duration: 0.18 } }}
+              className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-start lg:grid-cols-1 xl:grid-cols-[0.9fr_1.1fr]"
             >
-              {active.cta} <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <p className="mt-6 hidden items-center gap-2 text-sm text-ink-3 xl:flex">
-              <Check className="size-4 text-lime-ink" aria-hidden="true" /> No account needed to try it
-            </p>
-          </div>
-          <active.Visual />
+              <div>
+                <p className="text-lg text-ink-2">{active.body}</p>
+                <Link
+                  to={active.to}
+                  className="mt-5 inline-flex items-center gap-1.5 font-semibold text-primary-ink underline-offset-4 hover:underline"
+                >
+                  {active.cta} <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <p className="mt-6 hidden items-center gap-2 text-sm text-ink-3 xl:flex">
+                  <Check className="size-4 text-lime-ink" aria-hidden="true" /> No account needed to try it
+                </p>
+              </div>
+              <div className="hover-zoom rounded-panel" style={{ "--zoom": 1.03 }}>
+                <active.Visual />
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </Reveal>
     </section>

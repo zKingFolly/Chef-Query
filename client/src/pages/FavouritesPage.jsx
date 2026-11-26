@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Heart, Search } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { LIST_ITEM } from '../lib/motion';
 import { useToast } from '../context/ToastContext';
 import useAsync from '../hooks/useAsync';
 import useDebouncedValue from '../hooks/useDebouncedValue';
@@ -49,7 +51,7 @@ export default function FavouritesPage() {
       <header className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
           <p className="label-caps text-lime-ink">Saved</p>
-          <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">Favourites</h1>
+          <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">Favourites</h1>
         </div>
         <Link
           to="/collections"
@@ -110,19 +112,21 @@ export default function FavouritesPage() {
 
       {!firstLoad && favourites.status !== 'error' && items.length > 0 && (
         <ul className={`mt-6 grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${favourites.status === 'loading' ? 'opacity-60' : ''}`}>
-          {items.map(({ recipe, savedAt }) => (
-            <li key={recipe.id} className="flex flex-col">
-              <RecipeCard
-                recipe={recipe}
-                action={
-                  <CardAction label={`Remove ${recipe.title} from Favourites`} onClick={() => remove(recipe)} className="text-primary-ink">
-                    <Heart className="size-4.5 fill-current" aria-hidden="true" />
-                  </CardAction>
-                }
-              />
-              <p className="mt-2 px-3 text-xs text-ink-3">Saved {formatShortDate(savedAt)}</p>
-            </li>
-          ))}
+          <AnimatePresence initial={false}>
+            {items.map(({ recipe, savedAt }) => (
+              <motion.li key={recipe.id} {...LIST_ITEM} className="flex flex-col">
+                <RecipeCard
+                  recipe={recipe}
+                  action={
+                    <CardAction label={`Remove ${recipe.title} from Favourites`} onClick={() => remove(recipe)} className="text-primary-ink">
+                      <Heart className="size-4.5 fill-current" aria-hidden="true" />
+                    </CardAction>
+                  }
+                />
+                <p className="mt-2 px-3 text-xs text-ink-3">Saved {formatShortDate(savedAt)}</p>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
 

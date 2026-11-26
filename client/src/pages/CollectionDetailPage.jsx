@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil, Trash2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { LIST_ITEM } from '../lib/motion';
 import { useToast } from '../context/ToastContext';
 import useAsync from '../hooks/useAsync';
 import { deleteCollection, getCollection, removeRecipeFromCollection } from '../services/collectionService';
@@ -95,7 +97,7 @@ export default function CollectionDetailPage() {
               <p className="label-caps text-lime-ink">
                 Collection · {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
               </p>
-              <h1 className="mt-3 text-5xl leading-[0.95] font-bold sm:text-6xl">{data.name}</h1>
+              <h1 className="mt-3 text-4xl leading-[1.3] font-bold sm:text-5xl">{data.name}</h1>
               {data.description && <p className="mt-4 text-lg text-ink-2">{data.description}</p>}
             </div>
             <div className="flex gap-2">
@@ -124,8 +126,9 @@ export default function CollectionDetailPage() {
             </div>
           ) : (
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <AnimatePresence initial={false}>
               {recipes.map((recipe) => (
-                <li key={recipe.id} className="flex">
+                <motion.li key={recipe.id} {...LIST_ITEM} className="flex">
                   <RecipeCard
                     recipe={recipe}
                     action={
@@ -134,8 +137,9 @@ export default function CollectionDetailPage() {
                       </CardAction>
                     }
                   />
-                </li>
+                </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
           )}
 

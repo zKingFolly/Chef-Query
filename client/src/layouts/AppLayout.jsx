@@ -1,7 +1,10 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/nav/Sidebar';
 import MobileTopBar from '../components/nav/MobileTopBar';
 import BottomNav from '../components/nav/BottomNav';
+import PageTransition from '../components/PageTransition';
+import InlineLoader from '../components/InlineLoader';
 
 export default function AppLayout() {
   return (
@@ -17,7 +20,11 @@ export default function AppLayout() {
         tabIndex={-1}
         className="relative z-10 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none md:pb-0 md:pl-[88px] print:p-0"
       >
-        <Outlet />
+        <Suspense fallback={<InlineLoader label="Loading page" />}>
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+        </Suspense>
       </main>
       <BottomNav />
     </div>

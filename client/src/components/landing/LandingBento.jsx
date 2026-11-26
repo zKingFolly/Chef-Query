@@ -21,7 +21,7 @@ function ScalingTile() {
   const change = (delta) => setServings((value) => Math.min(12, Math.max(1, value + delta)));
 
   return (
-    <div className="flex h-full flex-col rounded-panel border border-line bg-surface p-6 sm:p-8">
+    <div className="hover-zoom flex h-full flex-col rounded-panel border border-line bg-surface p-6 sm:p-8">
       <p className="label-caps text-lime-ink">Serving scaling · try it</p>
       <h3 className="mt-3 text-3xl font-bold">Cooking for two, or for twelve?</h3>
       <p className="mt-3 text-ink-2">Change the servings and every quantity follows. Amounts like “to taste” stay as written.</p>
@@ -73,7 +73,7 @@ function ScalingTile() {
 
 function SubstitutionsTile() {
   return (
-    <div className="h-full rounded-panel border border-line bg-surface p-6 sm:p-8">
+    <div className="hover-zoom h-full rounded-panel border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-center gap-2.5">
         <Replace className="size-5 text-lime-ink" aria-hidden="true" />
         <p className="label-caps text-lime-ink">Substitutions</p>
@@ -106,7 +106,7 @@ function CollectionsTile() {
     { name: "From Mum's kitchen", recipes: ['Ofada stew', 'Moi moi'] },
   ];
   return (
-    <div className="h-full rounded-panel border border-line bg-surface p-6 sm:p-8">
+    <div className="hover-zoom h-full rounded-panel border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-center gap-2.5">
         <FolderHeart className="size-5 text-lime-ink" aria-hidden="true" />
         <p className="label-caps text-lime-ink">Collections</p>
@@ -137,7 +137,7 @@ function CollectionsTile() {
 
 function ThemesTile() {
   return (
-    <div className="grid gap-8 rounded-panel border border-line bg-surface p-6 sm:p-8 md:grid-cols-[1fr_minmax(0,18rem)] md:items-center">
+    <div className="hover-zoom grid gap-8 rounded-panel border border-line bg-surface p-6 sm:p-8 md:grid-cols-[1fr_minmax(0,18rem)] md:items-center" style={{ "--zoom": 1.01 }}>
       <div>
         <p className="label-caps text-lime-ink">Themes · try it</p>
         <h3 className="mt-3 text-3xl font-bold">Dark or light, your kitchen.</h3>
@@ -155,7 +155,7 @@ export default function LandingBento() {
     <section aria-labelledby="bento-title" className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 md:pb-24">
       <Reveal className="max-w-2xl">
         <p className="label-caps text-lime-ink">The small things</p>
-        <h2 id="bento-title" className="mt-4 text-4xl leading-[0.98] font-bold sm:text-5xl">
+        <h2 id="bento-title" className="mt-4 text-4xl leading-[1.3] font-bold">
           Details that make a recipe easier to follow.
         </h2>
       </Reveal>

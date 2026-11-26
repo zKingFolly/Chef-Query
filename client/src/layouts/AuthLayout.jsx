@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeMenu from '../components/ThemeMenu';
+import InlineLoader from '../components/InlineLoader';
 
 /** Outline version of the logo mark, used only as a faint background shape. */
 function LogoOutline({ className }) {
@@ -42,7 +44,9 @@ export default function AuthLayout() {
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
         <div className="w-full max-w-md rounded-panel border border-line bg-surface/85 p-6 shadow-2xl shadow-black/25 backdrop-blur-md sm:p-9">
-          <Outlet />
+          <Suspense fallback={<InlineLoader className="min-h-64" />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

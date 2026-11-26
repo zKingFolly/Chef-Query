@@ -1,175 +1,196 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChefHat, Clock, Gauge, Users } from 'lucide-react';
 import { getFeaturedRecipes } from '../../services/recipeService';
 import { getCategoryLabel } from '../../lib/categories';
 import { formatDifficulty, formatDuration } from '../../lib/format';
 import useAsync from '../../hooks/useAsync';
+import Avatar from '../Avatar';
 import RecipeImage from '../RecipeImage';
+import Button from '../ui/Button';
 import ErrorState from '../ui/ErrorState';
 import Reveal from '../Reveal';
 
-const ITEM_WIDTH = 'w-[76%] shrink-0 snap-start sm:w-[44%] md:w-[34%] lg:w-[27%] xl:w-[23%]';
+const pad = (n) => String(n).padStart(2, '0');
 
-function prefersReducedMotion() {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
-function RailItem({ recipe, index }) {
+/** One featured recipe, large. Re-mounted on change so it plays the gentle rise-in. */
+function Spotlight({ recipe, index, total }) {
   return (
-    <li className={`${ITEM_WIDTH} ${index % 2 ? 'md:pt-16' : ''}`}>
-      <Link to={`/recipes/${recipe.slug}`} className="group block rounded-card">
-        <div className="relative px-[7%] pt-8">
-          {/* Outlined menu number behind the plate */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-2 -left-1 font-display text-[6.5rem] leading-none font-bold text-transparent select-none [-webkit-text-stroke:1.5px_var(--cq-line)] transition-[-webkit-text-stroke-color] duration-300 group-hover:[-webkit-text-stroke-color:var(--cq-primary)]"
-          >
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <RecipeImage
-            recipe={recipe}
-            className="relative drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-out group-hover:rotate-10"
-          />
-        </div>
-        <p className="label-caps mt-6 text-lime-ink">{getCategoryLabel(recipe.category)}</p>
-        <h3 className="mt-1.5 text-2xl leading-tight font-bold transition-colors group-hover:text-primary-ink">
-          {recipe.title}
-        </h3>
-        <p className="mt-2 line-clamp-2 text-sm text-ink-2">{recipe.description}</p>
-        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-dashed border-line pt-3 text-sm text-ink-3">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-3.5" aria-hidden="true" />
-            {formatDuration(recipe.totalTime)}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{formatDifficulty(recipe.difficulty)}</span>
-          <span aria-hidden="true">·</span>
-          <span>by {recipe.author.fullName}</span>
+    <div
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`${index + 1} of ${total}: ${recipe.title}`}
+      className="step-in grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-10"
+    >
+      <RecipeImage recipe={recipe} shape="frame" className="aspect-4/3 md:aspect-square" />
+      <div className="md:pr-4">
+        <p className="label-caps flex items-center gap-2 text-lime-ink">
+          <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" />
+          {getCategoryLabel(recipe.category)}
         </p>
-      </Link>
-    </li>
+        <h3 className="mt-3 text-4xl leading-[0.95] font-bold sm:text-5xl">{recipe.title}</h3>
+        <p className="mt-4 text-lg text-ink-2">{recipe.description}</p>
+
+        <dl className="mt-6 grid grid-cols-3 border-y border-dashed border-line py-4 text-sm">
+          {[
+            [Clock, 'Time', formatDuration(recipe.totalTime)],
+            [Gauge, 'Difficulty', formatDifficulty(recipe.difficulty)],
+            [Users, 'Serves', recipe.servings],
+          ].map(([Icon, label, value]) => (
+            <div key={label}>
+              <dt className="flex items-center gap-1.5 text-ink-3">
+                <Icon className="size-3.5" aria-hidden="true" /> {label}
+              </dt>
+              <dd className="mt-1 font-display text-lg font-bold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-5 flex items-center gap-3 text-sm">
+          <Avatar user={recipe.author} size="size-8" />
+          <span className="text-ink-2">
+            by <span className="font-semibold text-ink">{recipe.author.fullName}</span>
+          </span>
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button as={Link} to={`/recipes/${recipe.slug}`} size="lg">
+            View recipe
+          </Button>
+          <Button as={Link} to={`/recipes/${recipe.slug}/cook`} size="lg" variant="secondary">
+            <ChefHat className="size-5" aria-hidden="true" /> Start cooking
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function RailSkeleton() {
-  return Array.from({ length: 4 }, (_, index) => (
-    <li key={index} className={`${ITEM_WIDTH} ${index % 2 ? 'md:pt-16' : ''}`} aria-hidden="true">
-      <div className="px-[7%] pt-8">
-        <div className="aspect-square animate-pulse rounded-full bg-surface-2" />
+function SpotlightSkeleton() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 md:items-center md:gap-10" aria-hidden="true">
+      <div className="aspect-4/3 animate-pulse rounded-card bg-surface-2 md:aspect-square" />
+      <div>
+        <div className="h-3 w-24 animate-pulse rounded bg-surface-2" />
+        <div className="mt-4 h-12 w-3/4 animate-pulse rounded bg-surface-2" />
+        <div className="mt-5 h-4 w-full animate-pulse rounded bg-surface-2" />
+        <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-surface-2" />
+        <div className="mt-8 h-13 w-64 animate-pulse rounded-field bg-surface-2" />
       </div>
-      <div className="mt-6 h-3 w-24 animate-pulse rounded bg-surface-2" />
-      <div className="mt-3 h-6 w-3/4 animate-pulse rounded bg-surface-2" />
-      <div className="mt-5 h-3 w-full animate-pulse rounded bg-surface-2" />
-    </li>
-  ));
+    </div>
+  );
 }
 
 export default function LandingFeaturedRecipes() {
   const featured = useAsync(() => getFeaturedRecipes({ limit: 8 }));
-  const state = { status: featured.status, items: featured.data ?? [], message: featured.error?.message };
-  const [scroll, setScroll] = useState({ progress: 0, atStart: true, atEnd: false });
-  const railRef = useRef(null);
+  const items = featured.data ?? [];
+  const [active, setActive] = useState(0);
+  const thumbRefs = useRef([]);
+  const stripRef = useRef(null);
+  const total = items.length;
 
-  const updateScroll = useCallback(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const max = rail.scrollWidth - rail.clientWidth;
-    setScroll({
-      progress: max > 0 ? rail.scrollLeft / max : 1,
-      atStart: rail.scrollLeft <= 4,
-      atEnd: rail.scrollLeft >= max - 4,
-    });
-  }, []);
-
+  // Keep the active thumbnail visible where the strip scrolls sideways (phones). Only the strip
+  // scrolls horizontally; the page itself never jumps.
   useEffect(() => {
-    updateScroll();
-    window.addEventListener('resize', updateScroll);
-    return () => window.removeEventListener('resize', updateScroll);
-  }, [updateScroll, featured.data]);
+    const strip = stripRef.current;
+    const thumb = thumbRefs.current[active];
+    if (!strip || !thumb || strip.scrollWidth <= strip.clientWidth) return;
+    const left = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
+  }, [active]);
 
-  const move = (direction) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  };
+  const go = (next) => setActive((next + total) % total);
 
   // Spec: hide the section when there are no recipes.
-  if (state.status === 'ready' && state.items.length === 0) return null;
+  if (featured.status === 'ready' && total === 0) return null;
 
   return (
-    <section aria-labelledby="featured-title" className="pb-16 md:pb-24">
-      <Reveal className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-end">
+    <section aria-labelledby="featured-title" className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 md:pb-24">
+      <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
           <p className="label-caps text-lime-ink">Featured recipes</p>
           <h2 id="featured-title" className="mt-4 max-w-xl text-4xl leading-[0.95] font-bold sm:text-6xl">
             Straight from our cooks&apos; kitchens.
           </h2>
         </div>
-        <div className="flex items-center gap-4">
-          <Link
-            to="/explore"
-            className="font-semibold text-primary-ink underline-offset-4 hover:underline"
-          >
-            See all recipes
-          </Link>
-          {state.status === 'ready' && (
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => move(-1)}
-                disabled={scroll.atStart}
-                aria-label="Previous recipes"
-                aria-controls="featured-rail"
-                className="grid size-12 place-items-center rounded-full border border-line text-ink transition-colors hover:border-primary hover:text-primary-ink disabled:pointer-events-none disabled:opacity-35"
-              >
-                <ArrowLeft className="size-5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(1)}
-                disabled={scroll.atEnd}
-                aria-label="Next recipes"
-                aria-controls="featured-rail"
-                className="grid size-12 place-items-center rounded-full border border-line text-ink transition-colors hover:border-primary hover:text-primary-ink disabled:pointer-events-none disabled:opacity-35"
-              >
-                <ArrowRight className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </div>
+        <Link to="/explore" className="inline-flex items-center gap-1.5 font-semibold text-primary-ink underline-offset-4 hover:underline">
+          See all recipes <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </Reveal>
 
-      {state.status === 'error' ? (
-        <div className="mx-auto mt-10 max-w-7xl px-5 sm:px-8">
-          <ErrorState message={state.message || 'Featured recipes could not be loaded.'} onRetry={featured.reload} />
-        </div>
+      {featured.status === 'error' ? (
+        <ErrorState className="mt-10" message={featured.error?.message || 'Featured recipes could not be loaded.'} onRetry={featured.reload} />
       ) : (
-        <>
-          <ul
-            id="featured-rail"
-            ref={railRef}
-            onScroll={updateScroll}
-            aria-busy={state.status === 'loading'}
-            className="rail-inset mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pt-2 pb-6 scrollbar-none md:gap-10 [&::-webkit-scrollbar]:hidden"
+        <Reveal delay={80} className="mt-10">
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured recipes"
+            className="rounded-panel border border-line bg-surface p-4 sm:p-6 lg:p-8"
           >
-            {state.status === 'loading' ? (
-              <RailSkeleton />
+            {featured.status === 'loading' ? (
+              <SpotlightSkeleton />
             ) : (
-              state.items.map((recipe, index) => <RailItem key={recipe.id} recipe={recipe} index={index} />)
+              <>
+                <div aria-live="polite">
+                  <Spotlight key={items[active].id} recipe={items[active]} index={active} total={total} />
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-dashed border-line pt-5">
+                  <p className="font-display text-lg font-bold tabular-nums" aria-hidden="true">
+                    {pad(active + 1)} <span className="text-ink-3">/ {pad(total)}</span>
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => go(active - 1)}
+                      aria-label="Previous recipe"
+                      className="grid size-12 place-items-center rounded-full border border-line text-ink transition-colors hover:border-primary hover:text-primary-ink"
+                    >
+                      <ArrowLeft className="size-5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go(active + 1)}
+                      aria-label="Next recipe"
+                      className="grid size-12 place-items-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover"
+                    >
+                      <ArrowRight className="size-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
-          </ul>
-          {state.status === 'ready' && (
-            <div className="mx-auto max-w-7xl px-5 sm:px-8" aria-hidden="true">
-              <div className="h-0.5 overflow-hidden rounded-full bg-line">
-                <div
-                  className="h-full origin-left rounded-full bg-primary transition-transform duration-150"
-                  style={{ transform: `scaleX(${Math.max(0.12, scroll.progress)})` }}
-                />
-              </div>
-            </div>
+          </div>
+
+          {featured.status === 'ready' && (
+            <ul ref={stripRef} className="relative -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-8 lg:px-0" aria-label="Choose a featured recipe">
+              {items.map((recipe, index) => {
+                const selected = index === active;
+                return (
+                  <li key={recipe.id} className="shrink-0 lg:shrink">
+                    <button
+                      ref={(element) => (thumbRefs.current[index] = element)}
+                      type="button"
+                      onClick={() => setActive(index)}
+                      aria-current={selected ? 'true' : undefined}
+                      aria-label={`Show ${recipe.title}`}
+                      className={`group flex w-32 flex-col items-center gap-2 rounded-card border p-3 text-center transition-colors lg:w-full ${
+                        selected ? 'border-primary bg-primary/10' : 'border-line bg-surface hover:border-ink-3'
+                      }`}
+                    >
+                      <RecipeImage recipe={recipe} className="w-14 transition-transform duration-500 group-hover:rotate-12" />
+                      <span className={`line-clamp-2 text-xs leading-tight font-semibold ${selected ? 'text-ink' : 'text-ink-2'}`}>
+                        {recipe.title}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </>
+        </Reveal>
       )}
     </section>
   );

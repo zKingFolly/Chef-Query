@@ -3,59 +3,57 @@ import { ArrowRight } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeMenu from '../components/ThemeMenu';
 
-// Ingredient-to-dish pairs that illustrate What's In My Kitchen? (real dishes, no claims or figures).
-const PAIRINGS = [
-  { have: 'Rice, tomatoes, tatashe', cook: 'Jollof rice' },
-  { have: 'Egusi, ugwu, palm oil', cook: 'Egusi soup' },
-  { have: 'Honey beans, onions', cook: 'Ewa agoyin' },
-  { have: 'Ripe plantain, eggs', cook: 'Dodo & egg sauce' },
-];
+/** Outline version of the logo mark, used only as a faint background shape. */
+function LogoOutline({ className }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1" className={className}>
+      <rect x="0.5" y="0.5" width="31" height="31" rx="9.5" />
+      <circle cx="15" cy="15" r="7" strokeWidth="1.6" />
+      <path d="M19.5 19.5l5 5" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Decorative layer behind the form: faint outline logo marks only. */
+function Backdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+      <div className="corner-glow" />
+      <LogoOutline className="absolute -top-20 -left-24 size-80 -rotate-12 text-primary opacity-[0.12]" />
+      <LogoOutline className="absolute top-[38%] -right-28 hidden size-96 rotate-16 text-primary opacity-[0.08] md:block" />
+      <LogoOutline className="absolute -bottom-24 left-[12%] size-72 rotate-8 text-primary opacity-[0.08]" />
+      <LogoOutline className="absolute top-[14%] right-[18%] hidden size-28 -rotate-6 text-primary opacity-[0.1] lg:block" />
+    </div>
+  );
+}
 
 export default function AuthLayout() {
   return (
-    <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="corner-glow" aria-hidden="true" />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden">
+      <Backdrop />
 
-      <div className="relative z-10 flex flex-col px-5 py-5 sm:px-10 lg:px-16">
-        <header className="flex items-center justify-between">
-          <Link to="/" aria-label="Chef Query home" className="rounded-xl">
-            <Logo />
-          </Link>
-          <ThemeMenu />
-        </header>
-        <main className="flex flex-1 items-center py-10">
-          <div className="mx-auto w-full max-w-104">
-            <Outlet />
-          </div>
-        </main>
+      {/* z-20 so the theme menu's dropdown sits above the form area (both were z-10, and main came later) */}
+      <header className="relative z-20 flex items-center justify-between px-5 py-5 sm:px-10">
+        <Link to="/" aria-label="Chef Query home" className="rounded-xl">
+          <Logo />
+        </Link>
+        <ThemeMenu />
+      </header>
+
+      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+        <div className="w-full max-w-md rounded-panel border border-line bg-surface/85 p-6 shadow-2xl shadow-black/25 backdrop-blur-md sm:p-9">
+          <Outlet />
+        </div>
+      </main>
+
+      <footer className="relative z-10 flex justify-center px-5 pt-2 pb-8">
         <Link
           to="/discover"
-          className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline"
         >
           Browse recipes without an account <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-      </div>
-
-      <aside
-        aria-hidden="true"
-        className="relative hidden overflow-hidden border-l border-line bg-surface lg:flex lg:flex-col lg:justify-end lg:p-14 xl:p-20"
-      >
-        <p className="label-caps text-lime-ink">Tonight&apos;s question</p>
-        <p className="mt-4 max-w-md font-display text-5xl leading-[0.95] font-bold tracking-[-0.045em] text-ink xl:text-6xl">
-          What can I cook with what I already have?
-        </p>
-        <ul className="mt-12 max-w-md">
-          {PAIRINGS.map(({ have, cook }) => (
-            <li
-              key={cook}
-              className="flex items-baseline justify-between gap-6 border-b border-dashed border-line py-4 first:border-t"
-            >
-              <span className="text-ink-2">{have}</span>
-              <span className="shrink-0 font-display font-semibold text-ink">{cook}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
+      </footer>
     </div>
   );
 }

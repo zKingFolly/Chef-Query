@@ -41,7 +41,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold sm:text-5xl">Welcome back</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Welcome back</h1>
       <p className="mt-3 text-ink-2">
         {location.state?.from
           ? 'Sign in to continue where you left off.'

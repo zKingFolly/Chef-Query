@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { FolderHeart, Minus, Plus, Replace } from 'lucide-react';
 import { formatAmount } from '../../lib/scaling';
+import { pickPalette } from '../../lib/plateArt';
+import PlateArt from '../PlateArt';
 import ThemeOptions from '../ThemeOptions';
 import Reveal from '../Reveal';
 
@@ -99,9 +101,9 @@ function SubstitutionsTile() {
 
 function CollectionsTile() {
   const collections = [
-    { name: 'Sunday soups', recipes: 'Egusi, Banga, Okra' },
-    { name: 'Exam-week meals', recipes: 'Noodle stir-fry, Yam & egg sauce' },
-    { name: "From Mum's kitchen", recipes: 'Ofada stew, Moi moi' },
+    { name: 'Sunday soups', recipes: ['Egusi soup', 'Okra soup', 'Efo riro'] },
+    { name: 'Exam-week meals', recipes: ['Yam porridge', 'Eba'] },
+    { name: "From Mum's kitchen", recipes: ['Ofada stew', 'Moi moi'] },
   ];
   return (
     <div className="h-full rounded-panel border border-line bg-surface p-6 sm:p-8">
@@ -110,15 +112,19 @@ function CollectionsTile() {
         <p className="label-caps text-lime-ink">Collections</p>
       </div>
       <h3 className="mt-3 text-3xl font-bold">Save recipes the way you think.</h3>
-      <ul className="mt-6" aria-label="Example collections">
+      <ul className="mt-5" aria-label="Example collections">
         {collections.map((collection, index) => (
-          <li
-            key={collection.name}
-            className="relative rounded-card border border-line bg-card px-4 py-3"
-            style={{ marginLeft: `${index * 0.75}rem`, marginTop: index ? '-0.25rem' : 0 }}
-          >
-            <span className="block font-semibold">{collection.name}</span>
-            <span className="block text-sm text-ink-3">{collection.recipes}</span>
+          <li key={collection.name} className="flex items-center gap-4 border-b border-dashed border-line py-3.5 last:border-0">
+            <div className="flex shrink-0 gap-1" aria-hidden="true">
+              {collection.recipes.slice(0, 3).map((title) => (
+                <PlateArt key={title} palette={pickPalette({ title })} seed={index} className="w-8" />
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-ink">{collection.name}</p>
+              <p className="truncate text-sm text-ink-3">{collection.recipes.join(', ')}</p>
+            </div>
+            <span className="shrink-0 text-sm font-semibold text-ink-2 tabular-nums">{collection.recipes.length}</span>
           </li>
         ))}
       </ul>
@@ -134,10 +140,9 @@ function ThemesTile() {
     <div className="grid gap-8 rounded-panel border border-line bg-surface p-6 sm:p-8 md:grid-cols-[1fr_minmax(0,18rem)] md:items-center">
       <div>
         <p className="label-caps text-lime-ink">Themes · try it</p>
-        <h3 className="mt-3 text-3xl font-bold">Three themes, one kitchen.</h3>
+        <h3 className="mt-3 text-3xl font-bold">Dark or light, your kitchen.</h3>
         <p className="mt-3 max-w-md text-ink-2">
-          Warm dark by default, a soft light theme for bright kitchens, and a gentler charcoal. Chef Query remembers
-          your choice.
+          Warm dark by default, or a soft light theme for bright kitchens. Chef Query remembers your choice.
         </p>
       </div>
       <ThemeOptions name="landing-theme" />

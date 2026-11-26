@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold sm:text-5xl">Reset your password</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Reset your password</h1>
       <p className="mt-3 text-ink-2">Enter the email you signed up with and we&apos;ll send reset instructions.</p>
 
       {status.state === 'sent' ? (

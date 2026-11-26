@@ -52,27 +52,6 @@
   --cq-glow: 10%;
 }
 
-[data-theme="charcoal"] {
-  color-scheme: dark;
-  --cq-bg: #10100f;
-  --cq-surface: #191614;
-  --cq-surface-2: #24201d;
-  --cq-card: #211c19;
-  --cq-line: #3b3029;
-  --cq-ink: #f7f3ef;
-  --cq-ink-2: #aa9585;
-  --cq-ink-3: #938476;
-  --cq-primary: #ff602b;
-  --cq-primary-hover: #ff7645;
-  --cq-primary-ink: #ff7645;
-  --cq-on-primary: #140c08;
-  --cq-lime: #b6e52b;
-  --cq-lime-ink: #b6e52b;
-  --cq-success: #a8d849;
-  --cq-danger: #ef5350;
-  --cq-glow: 12%;
-}
-
 @theme inline {
   --color-bg: var(--cq-bg);
   --color-surface: var(--cq-surface);
@@ -168,18 +147,6 @@
       color-mix(in oklab, var(--cq-primary) var(--cq-glow), transparent) 0%,
       transparent 65%
     );
-  }
-
-  /* Horizontal rail that starts in line with the max-w-7xl container but bleeds to the screen edge */
-  .rail-inset {
-    --rail-inset: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
-    padding-inline: var(--rail-inset);
-    scroll-padding-inline: var(--rail-inset);
-  }
-  @media (min-width: 40rem) {
-    .rail-inset {
-      --rail-inset: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
-    }
   }
 
   .skip-link {

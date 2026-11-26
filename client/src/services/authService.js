@@ -110,7 +110,7 @@ export async function updateProfile(patch) {
   }
   if ('avatarUrl' in patch) next.avatarUrl = patch.avatarUrl || null;
   if ('themePreference' in patch) {
-    if (![null, 'dark', 'light', 'charcoal'].includes(patch.themePreference)) fields.themePreference = 'Unknown theme.';
+    if (![null, 'dark', 'light'].includes(patch.themePreference)) fields.themePreference = 'Unknown theme.';
     next.themePreference = patch.themePreference;
   }
   if (hasErrors(fields)) {

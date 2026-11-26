@@ -44,7 +44,7 @@ export default function SignupPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold sm:text-5xl">Start cooking with us</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Start cooking with us</h1>
       <p className="mt-3 text-ink-2">Save recipes, build collections and share the dishes your family makes best.</p>
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-5">

@@ -16,6 +16,15 @@ import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 
+// Remove legacy local mock accounts and data (including their plaintext passwords).
+try {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('cq-mock-')) localStorage.removeItem(key);
+  }
+} catch {
+  // Storage may be disabled; API sessions do not depend on browser storage.
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {/* reducedMotion="user": movement is switched off for people who ask their OS for less motion */}

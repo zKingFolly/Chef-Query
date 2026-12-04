@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Timer } from 'lucide-react';
 import { motion } from 'motion/react';
 import SearchBar from '../SearchBar';
-import { CATEGORIES } from '../../lib/categories';
-import { PALETTES } from '../../lib/plateArt';
-import PlateArt from '../PlateArt';
+import { CATEGORIES, getCategoryLabel } from '../../lib/categories';
+import { getFeaturedRecipes } from '../../services/recipeService';
+import useAsync from '../../hooks/useAsync';
+import RecipeImage from '../RecipeImage';
 import Button from '../ui/Button';
+import ErrorState from '../ui/ErrorState';
 
 const EASE = [0.2, 0.7, 0.2, 1];
 const intro = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } } };
@@ -24,100 +25,92 @@ function Float({ children, delay = 0, distance = 6, duration = 5, className = ''
   );
 }
 
-// Painted plates stand in for photography until real food photos are supplied (lib/plateArt).
-const PLATES = [
-  { name: 'Jollof rice', tag: 'Rice dish', note: 'Rice cooked in a smoky tomato and pepper base', palette: 'jollof', className: 'rotate-[-3deg]' },
-  { name: 'Egusi soup', tag: 'Soups & stews', note: 'Ground melon seeds with leafy greens', palette: 'egusi', className: 'translate-y-14 rotate-[2.5deg]' },
-  { name: 'Efo riro', tag: 'Soups & stews', note: 'Rich spinach stew, Yoruba style', palette: 'greens', className: '-translate-y-2 rotate-[1.5deg]' },
-  { name: 'Moi moi', tag: 'Beans & legumes', note: 'Steamed pudding of blended beans and peppers', palette: 'moimoi', className: 'translate-y-10 rotate-[-2deg]' },
-];
-
 function DishCollage() {
-  return (
-    <div className="relative mx-auto w-full max-w-136 pb-14" aria-hidden="true">
-      <div className="grid grid-cols-2 gap-4 sm:gap-5">
-        {PLATES.map((plate, index) => (
-          // Tailwind's translate/rotate are separate CSS properties, so Motion's transform stacks on top of them.
-          <motion.figure
-            key={plate.name}
-            initial={{ opacity: 0, y: 40, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.25 + index * 0.12 }}
-            style={{ "--zoom": 1.05 }}
-            className={`hover-zoom rounded-panel border border-line bg-surface p-3.5 shadow-xl shadow-black/20 sm:p-5 ${plate.className}`}
-          >
-            <Float delay={index * 0.7} duration={5 + index}>
-              <PlateArt palette={PALETTES[plate.palette]} seed={index} />
-            </Float>
-            <figcaption className="mt-4">
-              <span className="label-caps text-lime-ink">{plate.tag}</span>
-              <span className="mt-1 block font-display text-lg leading-[1.3] sm:text-xl">{plate.name}</span>
-              <span className="mt-1 hidden text-sm text-ink-3 sm:block">{plate.note}</span>
-            </figcaption>
-          </motion.figure>
-        ))}
-      </div>
+  const featured = useAsync(() => getFeaturedRecipes({ limit: 4 }));
+  const dishes = featured.data ?? [];
 
-      {/* Floating hints of the features behind the dishes */}
-      <motion.div
-        initial={{ opacity: 0, x: -16 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: EASE, delay: 0.9 }}
-        className="absolute top-[38%] -left-4 hidden lg:block xl:-left-10"
-      >
-        <Float distance={8} duration={6} delay={0.4} className="rounded-field border border-line bg-surface-2 px-3.5 py-2.5 shadow-lg shadow-black/25">
-          <span className="label-caps text-ink-3">In your kitchen</span>
-          <span className="mt-1.5 flex gap-1.5">
-            {['rice', 'tomatoes', 'tatashe'].map((item) => (
-              <span key={item} className="rounded-lg bg-lime/15 px-2 py-0.5 text-xs font-semibold text-lime-ink">
-                {item}
-              </span>
-            ))}
-          </span>
-        </Float>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: EASE, delay: 1.05 }}
-        className="absolute -right-2 bottom-6 hidden lg:block xl:-right-8"
-      >
-        <Float distance={7} duration={5.5} delay={1.2} className="flex items-center gap-2.5 rounded-field bg-primary px-3.5 py-2.5 text-on-primary shadow-lg shadow-black/25">
-          <Timer className="size-4" />
-          <span className="text-sm font-semibold">Step 3 · simmer 15 min</span>
-        </Float>
-      </motion.div>
+  if (featured.status === 'error') {
+    return <ErrorState className="mx-auto w-full max-w-136" message="Recipes could not be loaded." onRetry={featured.reload} />;
+  }
+
+  return (
+    <div className="relative mx-auto w-full max-w-136 pb-14" aria-busy={featured.status === 'loading'}>
+      <div className="grid grid-cols-2 gap-4 sm:gap-5">
+        {featured.status === 'loading'
+          ? Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="rounded-panel border border-line bg-surface p-3.5 shadow-xl shadow-black/20 sm:p-5">
+              <div className="aspect-square animate-pulse rounded-card bg-surface-2" />
+              <div className="mt-4 h-5 w-2/3 animate-pulse rounded bg-surface-2" />
+            </div>
+          ))
+          : dishes.map((recipe, index) => (
+            // Tailwind's translate/rotate are separate CSS properties, so Motion's transform stacks on top of them.
+            <motion.figure
+              key={recipe.id}
+              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.8, ease: EASE, delay: 0.25 + index * 0.12 }}
+              style={{ "--zoom": 1.05 }}
+              className={`hover-zoom rounded-panel border border-line bg-surface p-3.5 shadow-xl shadow-black/20 sm:p-5 ${['rotate-[-3deg]', 'translate-y-14 rotate-[2.5deg]', '-translate-y-2 rotate-[1.5deg]', 'translate-y-10 rotate-[-2deg]'][index]}`}
+            >
+              <Float delay={index * 0.7} duration={5 + index}>
+                <RecipeImage recipe={recipe} shape="frame" className="aspect-square" />
+              </Float>
+              <figcaption className="mt-4">
+                <span className="label-caps text-lime-ink">{getCategoryLabel(recipe.category)}</span>
+                <Link to={`/recipes/${recipe.slug}`} className="mt-1 block font-display text-lg leading-[1.3] hover:underline sm:text-xl">{recipe.title}</Link>
+                <span className="mt-1 hidden text-sm text-ink-3 sm:block">{recipe.description}</span>
+              </figcaption>
+            </motion.figure>
+          ))}
+      </div>
     </div>
   );
 }
 
-function CategoryStrip() {
+/** One copy of a tape: the list is rendered twice so the -50% scroll loops seamlessly. */
+function TapeItems({ copy, front }) {
   return (
-    <section aria-label="Browse by category" className="border-y border-line bg-surface/50">
-      <div className="marquee overflow-hidden py-5">
-        <div className="marquee-track flex">
-          {[0, 1].map((copy) => (
-            <ul
-              key={copy}
-              aria-hidden={copy === 1 || undefined}
-              className={`flex shrink-0 items-center ${copy === 1 ? 'marquee-dup' : ''}`}
+    <ul aria-hidden={!front || copy === 1 || undefined} className={`flex shrink-0 items-center ${copy === 1 ? "marquee-dup" : ""}`}>
+      {CATEGORIES.map((category) => (
+        <li key={category.slug} className="flex items-center">
+          {front ? (
+            <Link
+              to={`/explore?category=${category.slug}`}
+              tabIndex={copy === 1 ? -1 : undefined}
+              className="rounded-lg px-5 font-display text-xl whitespace-nowrap text-on-primary transition-opacity hover:opacity-70 focus-visible:outline-on-primary sm:text-2xl"
             >
-              {CATEGORIES.map((category) => (
-                <li key={category.slug} className="flex items-center">
-                  <Link
-                    to={`/explore?category=${category.slug}`}
-                    tabIndex={copy === 1 ? -1 : undefined}
-                    className="rounded-lg px-5 font-display text-xl whitespace-nowrap text-ink-2 transition-colors hover:text-primary-ink sm:text-2xl"
-                  >
-                    {category.label}
-                  </Link>
-                  <span aria-hidden="true" className="text-lg text-lime">
-                    ✦
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ))}
+              {category.label}
+            </Link>
+          ) : (
+            <span className="text-outline px-5 font-display text-xl whitespace-nowrap sm:text-2xl">{category.label}</span>
+          )}
+          <span aria-hidden="true" className={`text-lg ${front ? "text-on-primary/70" : "text-lime"}`}>
+            ✦
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Two crossed "kitchen tapes" of categories scrolling in opposite directions.
+ * Front (orange) holds the real links; the back tape is decoration only.
+ */
+function CategoryTapes() {
+  return (
+    <section aria-label="Browse by category" className="relative overflow-x-clip py-10 sm:py-14">
+      <div aria-hidden="true" className="marquee absolute inset-x-[-5%] top-1/2 -translate-y-1/2 rotate-1 border-y border-line bg-surface-2 py-4">
+        <div className="marquee-track reverse flex">
+          <TapeItems copy={0} />
+          <TapeItems copy={1} />
+        </div>
+      </div>
+      <div className="marquee marquee-front relative -mx-[5%] -rotate-1 overflow-hidden bg-primary py-4 shadow-2xl shadow-black/30">
+        <div className="marquee-track flex">
+          <TapeItems copy={0} front />
+          <TapeItems copy={1} front />
         </div>
       </div>
     </section>
@@ -158,7 +151,7 @@ export default function LandingHero() {
         <DishCollage />
       </section>
 
-      <CategoryStrip />
+      <CategoryTapes />
     </>
   );
 }

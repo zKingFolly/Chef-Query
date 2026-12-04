@@ -65,13 +65,6 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      {import.meta.env.DEV && (
-        <p className="mt-5 rounded-field border border-dashed border-line px-4 py-3 text-sm text-ink-3">
-          Mock account: <span className="text-ink-2">demo@chefquery.test</span> /{' '}
-          <span className="text-ink-2">cookwell123</span>
-        </p>
-      )}
-
       <p className="mt-8 text-ink-2">
         New to Chef Query?{' '}
         <Link

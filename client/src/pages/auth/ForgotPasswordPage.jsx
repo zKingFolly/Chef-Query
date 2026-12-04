@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <h1 className="text-3xl font-bold sm:text-4xl">Reset your password</h1>
-      <p className="mt-3 text-ink-2">Enter the email you signed up with and we&apos;ll send reset instructions.</p>
+      <p className="mt-3 text-ink-2">Password reset emails aren&apos;t set up yet.</p>
 
       {status.state === 'sent' ? (
         <div className="mt-8 flex flex-col gap-5">
@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
           {status.state === 'error' && <FormAlert>{status.message}</FormAlert>}
           <Field id="reset-email" label="Email" type="email" autoComplete="email" inputMode="email" {...bind('email')} />
           <Button type="submit" size="lg" loading={status.state === 'submitting'} className="w-full">
-            {status.state === 'submitting' ? 'Sending…' : 'Send reset instructions'}
+            {status.state === 'submitting' ? 'Checking…' : 'Check availability'}
           </Button>
         </form>
       )}

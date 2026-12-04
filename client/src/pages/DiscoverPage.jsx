@@ -5,9 +5,7 @@ import useAsync from '../hooks/useAsync';
 import { getRecipes } from '../services/recipeService';
 import { CATEGORIES, getCategoryLabel } from '../lib/categories';
 import { formatDuration, formatShortDate } from '../lib/format';
-import { pickPalette } from '../lib/plateArt';
 import SearchBar from '../components/SearchBar';
-import PlateArt from '../components/PlateArt';
 import RecipeImage from '../components/RecipeImage';
 import RecipeCard, { RecipeCardSkeleton } from '../components/RecipeCard';
 import ErrorState from '../components/ui/ErrorState';
@@ -106,26 +104,36 @@ function WaysIn() {
 /* ---------- Categories: a shelf of small plates ---------- */
 
 function CategoryShelf() {
+  const recipes = useAsync(() => getRecipes({ limit: 48, sort: 'newest' }));
+  const items = recipes.data?.items ?? [];
+  const categories = CATEGORIES.map((category) => ({
+    ...category,
+    recipe: items.find((recipe) => recipe.category === category.slug
+      || (category.slug === 'vegetarian' && recipe.dietary?.includes('vegetarian'))),
+  })).filter((category) => recipes.status === 'loading' || category.recipe);
+
   return (
     <section aria-labelledby="categories-title">
       <SectionHeading id="categories-title" eyebrow="Browse" title="By category" />
-      <ul className="-mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
-        {CATEGORIES.map((category, index) => (
+      {recipes.status === 'error' ? (
+        <ErrorState className="mt-6" message={recipes.error?.message || 'Categories could not be loaded.'} onRetry={recipes.reload} />
+      ) : (
+      <ul aria-busy={recipes.status === 'loading'} className="-mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
+        {categories.map((category) => (
           <li key={category.slug} className="shrink-0">
             <Link
               to={`/explore?category=${category.slug}`}
               className="group flex w-26 flex-col items-center gap-3 rounded-card px-2 py-3 text-center transition-colors hover:bg-surface"
             >
-              <PlateArt
-                palette={pickPalette({ category: category.slug })}
-                seed={index}
-                className="w-16 transition-transform duration-500 group-hover:rotate-12"
-              />
+              {category.recipe
+                ? <RecipeImage recipe={category.recipe} showCredit={false} className="w-16 transition-transform duration-500 group-hover:rotate-12" />
+                : <span aria-hidden="true" className="block aspect-square w-16 animate-pulse rounded-full bg-surface-2" />}
               <span className="text-sm leading-tight font-medium text-ink-2 group-hover:text-ink">{category.label}</span>
             </Link>
           </li>
         ))}
       </ul>
+      )}
     </section>
   );
 }

@@ -1,7 +1,5 @@
-// MOCK image upload. Resizes the photo in the browser and returns a data URL so it can be
-// stored with the mock recipe. Phase 2: upload to the image host (Cloudinary suggested, open)
-// and return its URL; keep the same signature and errors.
-import { ApiError, simulateRequest } from './mockApi';
+// Resizes locally before sending photos to the authenticated Cloudinary API endpoints.
+import { apiRequest, ApiError } from './api';
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -25,14 +23,14 @@ function loadImage(file) {
 }
 
 /**
- * Proposed: POST /api/uploads/recipe-image (multipart "file") -> 201 { url }
+ * POST /api/uploads/recipe-image (multipart "file") -> 201 { url }
  * Errors: 400 INVALID_IMAGE (type), 413 IMAGE_TOO_LARGE (> 8 MB). Signed in only.
  */
 export async function uploadRecipeImage(file) {
   return resizeAndStore(file, MAX_EDGE);
 }
 
-/** Proposed: POST /api/uploads/avatar (multipart "file") -> 201 { url }. Same rules as recipe photos. */
+/** POST /api/uploads/avatar (multipart "file") -> 201 { url }. Same rules as recipe photos. */
 export async function uploadAvatar(file) {
   return resizeAndStore(file, AVATAR_EDGE);
 }
@@ -50,6 +48,9 @@ async function resizeAndStore(file, maxEdge) {
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
   canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-  await simulateRequest({ latency: [400, 900] });
-  return { url: canvas.toDataURL('image/jpeg', 0.8) };
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+  if (!blob) throw new ApiError('That file could not be read as an image.', { status: 400, code: 'INVALID_IMAGE' });
+  const form = new FormData();
+  form.append('file', blob, `${file.name.replace(/\.[^.]+$/, '') || 'image'}.jpg`);
+  return apiRequest(`/uploads/${maxEdge === AVATAR_EDGE ? 'avatar' : 'recipe-image'}`, { method: 'POST', body: form });
 }

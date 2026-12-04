@@ -1,5 +1,4 @@
-// Recipe form rules, shared by the Add/Edit form (instant feedback) and the mock service.
-// Phase 2: enforce the same rules on the server.
+// Recipe form rules, shared by the Add/Edit form and mirrored by server validation.
 // Drafts only need a title (plus valid numbers where given). Publishing needs a complete recipe.
 // Error keys are flat: "title", "ingredients", "ingredients.2.quantity", "steps.0.text", ...
 import { CATEGORIES } from './categories';

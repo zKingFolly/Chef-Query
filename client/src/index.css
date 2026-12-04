@@ -217,7 +217,7 @@
   }
 }
 
-/* Slow category marquee; pauses on hover/focus; becomes a static scroll row for reduced motion. */
+/* Category tapes (landing): slow ticker; pauses on hover/focus; static for reduced motion. */
 @keyframes cq-marquee {
   to {
     transform: translateX(-50%);
@@ -225,19 +225,28 @@
 }
 .marquee-track {
   width: max-content;
-  animation: cq-marquee 70s linear infinite;
+  animation: cq-marquee 60s linear infinite;
+}
+.marquee-track.reverse {
+  animation-direction: reverse;
+  animation-duration: 75s;
 }
 .marquee:hover .marquee-track,
 .marquee:focus-within .marquee-track {
   animation-play-state: paused;
 }
+/* Outlined lettering for the back tape */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--cq-ink-3);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-  }
   .marquee-track {
     animation: none;
+  }
+  .marquee-front {
+    overflow-x: auto;
   }
   .marquee-dup {
     display: none;

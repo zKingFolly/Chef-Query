@@ -1,5 +1,4 @@
-// Shared by forms (instant feedback) and mock services (server-like validation).
-// Phase 2: mirror these rules on the server; the server remains the authority.
+// Shared by forms for instant feedback; the server mirrors these rules and remains authoritative.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;

@@ -4,8 +4,8 @@ import { uploadRecipeImage } from '../../services/uploadService';
 import RecipeImage from '../RecipeImage';
 import Field from '../ui/Field';
 
-/** Optional recipe photo. Without one, recipes show a painted plate (preview included). */
-export default function ImagePicker({ image, title, category, onChange }) {
+/** Optional recipe photo. Without one, recipes show an empty-image icon (preview included). */
+export default function ImagePicker({ image, title, onChange }) {
   const inputRef = useRef(null);
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
@@ -23,7 +23,7 @@ export default function ImagePicker({ image, title, category, onChange }) {
     }
   };
 
-  const previewRecipe = { title: title || 'New recipe', category, image, slug: title };
+  const previewRecipe = { title: title || 'New recipe', image };
 
   return (
     <div className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start">
@@ -56,7 +56,7 @@ export default function ImagePicker({ image, title, category, onChange }) {
           {status.state === 'error' ? (
             <span className="text-danger">{status.message}</span>
           ) : (
-            'Optional. JPG, PNG or WebP up to 8 MB. Without a photo, a painted plate is shown, as in the preview.'
+            'Optional. JPG, PNG or WebP up to 8 MB.'
           )}
         </p>
         {image && (

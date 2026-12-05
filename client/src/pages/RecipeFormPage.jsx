@@ -373,7 +373,7 @@ function RecipeForm({ existing }) {
         </FormSection>
 
         <FormSection number={5} id="rf-photo" title="Photo" description="Optional.">
-          <ImagePicker image={form.image} title={form.title} category={form.category} onChange={(image) => set({ image })} />
+          <ImagePicker image={form.image} title={form.title} onChange={(image) => set({ image })} />
         </FormSection>
 
         {/* Sticky action bar (sits above the mobile bottom navigation) */}

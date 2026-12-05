@@ -165,6 +165,8 @@ export default function BudgetPage() {
 
   const selectedPreset = BUDGET_PRESETS.find((preset) => String(preset.amount) === String(parseNaira(amount)))?.amount;
   const data = results.data;
+  // Right after submitting, one render still holds the idle (null) result before the fetch starts.
+  const status = results.status === 'ready' && !data ? 'loading' : results.status;
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-12 sm:px-8 md:pt-12 lg:px-12">
@@ -263,7 +265,7 @@ export default function BudgetPage() {
             />
           </div>
 
-          <Button type="submit" size="lg" className="w-full" loading={results.status === 'loading' && Boolean(search.budget)}>
+          <Button type="submit" size="lg" className="w-full" loading={status === 'loading' && Boolean(search.budget)}>
             <Wallet className="size-5" aria-hidden="true" /> Find meals
           </Button>
         </form>
@@ -284,19 +286,19 @@ export default function BudgetPage() {
           ) : (
             <>
               <h2 id="budget-results-title" className="text-2xl font-bold" aria-live="polite">
-                {results.status === 'loading'
+                {status === 'loading'
                   ? 'Working out the costs…'
-                  : results.status === 'error'
+                  : status === 'error'
                     ? 'Results unavailable'
                     : `${data.withinBudget.length} ${data.withinBudget.length === 1 ? 'meal' : 'meals'} for ${data.servings} within ${formatNaira(data.budget)}`}
               </h2>
 
-              {results.status === 'error' && (
+              {status === 'error' && (
                 <ErrorState className="mt-6" message={results.error?.message} onRetry={results.reload} />
               )}
-              {results.status === 'loading' && <ResultsSkeleton />}
+              {status === 'loading' && <ResultsSkeleton />}
 
-              {results.status === 'ready' && (
+              {status === 'ready' && (
                 <>
                   {data.withinBudget.length ? (
                     <ul className="mt-6 flex flex-col gap-4">

@@ -11,7 +11,7 @@ export default function IngredientsEditor({ rows, errors, onChange, onAdd, onMov
   return (
     <div>
       {/* Column headings on wider screens; each row keeps real labels for screen readers */}
-      <div className="hidden grid-cols-[minmax(0,2fr)_6rem_9rem_minmax(0,1.4fr)_7.5rem] gap-3 px-1 pb-2 text-sm font-medium text-ink-2 md:grid" aria-hidden="true">
+      <div className="hidden grid-cols-[minmax(0,2fr)_6rem_9rem_minmax(0,1.4fr)_7.5rem] gap-3 px-1 pb-2 text-sm font-medium text-ink-2 lg:grid" aria-hidden="true">
         <span>Ingredient</span>
         <span>Amount</span>
         <span>Unit</span>
@@ -26,22 +26,22 @@ export default function IngredientsEditor({ rows, errors, onChange, onAdd, onMov
           return (
             <li
               key={row.id}
-              className="grid gap-3 rounded-card border border-line bg-card p-3 md:grid-cols-[minmax(0,2fr)_6rem_9rem_minmax(0,1.4fr)_7.5rem] md:items-start md:border-0 md:bg-transparent md:p-0"
+              className="grid gap-3 rounded-card border border-line bg-card p-3 lg:grid-cols-[minmax(0,2fr)_6rem_9rem_minmax(0,1.4fr)_7.5rem] lg:items-start lg:border-0 lg:bg-transparent lg:p-0"
             >
               <Field
                 id={`rf-ingredients-${index}-name`}
                 label={`Ingredient ${n}`}
-                labelClassName="md:sr-only"
+                labelClassName="lg:sr-only"
                 value={row.name}
                 onChange={(event) => onChange(index, { name: event.target.value })}
                 error={errors[key('name')]}
                 placeholder={index === 0 ? 'e.g. Long-grain parboiled rice' : ''}
               />
-              <div className="grid grid-cols-2 gap-3 md:contents">
+              <div className="grid grid-cols-2 gap-3 lg:contents">
                 <Field
                   id={`rf-ingredients-${index}-quantity`}
                   label={`Amount for ingredient ${n}`}
-                  labelClassName="md:sr-only"
+                  labelClassName="lg:sr-only"
                   type="number"
                   inputMode="decimal"
                   min="0"
@@ -56,7 +56,7 @@ export default function IngredientsEditor({ rows, errors, onChange, onAdd, onMov
                   as="select"
                   id={`rf-ingredients-${index}-unit`}
                   label={`Unit for ingredient ${n}`}
-                  labelClassName="md:sr-only"
+                  labelClassName="lg:sr-only"
                   value={row.unit}
                   onChange={(event) =>
                     onChange(index, { unit: event.target.value, ...(event.target.value === 'to-taste' ? { quantity: '' } : {}) })
@@ -73,12 +73,12 @@ export default function IngredientsEditor({ rows, errors, onChange, onAdd, onMov
               <Field
                 id={`rf-ingredients-${index}-note`}
                 label={`Note for ingredient ${n} (optional)`}
-                labelClassName="md:sr-only"
+                labelClassName="lg:sr-only"
                 value={row.note}
                 onChange={(event) => onChange(index, { note: event.target.value })}
                 placeholder="e.g. sliced"
               />
-              <div className="flex justify-end md:pt-1">
+              <div className="flex justify-end lg:pt-1">
                 <RowControls
                   label={`ingredient ${n}`}
                   index={index}

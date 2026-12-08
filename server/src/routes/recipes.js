@@ -16,7 +16,7 @@ const CATEGORY_LABELS = {
   'yam-tubers': 'Yam & Tubers', 'grills-suya': 'Grills & Suya', 'pepper-soup': 'Pepper Soup', drinks: 'Drinks',
 };
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const recipeObject = (recipe) => recipe.toObject({ transform: true });
+const recipeObject = (recipe) => recipe.toJSON(); // the schema's toJSON transform adds `id` and strips internals
 async function summary(recipe) {
   const row = recipeObject(recipe);
   const author = recipe.authorId && typeof recipe.authorId === 'object' ? recipe.authorId : await User.findById(recipe.authorId).select('fullName username avatarUrl').lean();

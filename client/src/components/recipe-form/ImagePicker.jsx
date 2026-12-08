@@ -26,7 +26,7 @@ export default function ImagePicker({ image, title, onChange }) {
   const previewRecipe = { title: title || 'New recipe', image };
 
   return (
-    <div className="grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)] md:items-start">
+    <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
       <RecipeImage recipe={previewRecipe} shape="frame" className="aspect-4/3" />
       <div>
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="sr-only" id="rf-image" />

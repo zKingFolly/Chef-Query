@@ -171,7 +171,7 @@ function RecentlyAdded() {
 
   return (
     <section aria-labelledby="recent-title" className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-8">
-      <div>
+      <div className="min-w-0">
         <SectionHeading
           id="recent-title"
           eyebrow="Fresh"

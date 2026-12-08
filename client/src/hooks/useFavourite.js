@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { addFavourite, getFavouriteIds, removeFavourite } from '../services/favouriteService';
@@ -26,6 +26,8 @@ export default function useFavourite(recipeId) {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
+  // Set once the person presses Save, so a slower initial load can't overwrite their choice.
+  const touched = useRef(false);
 
   useEffect(() => {
     if (status !== 'ready' || !recipeId) return undefined;
@@ -34,6 +36,7 @@ export default function useFavourite(recipeId) {
       return undefined;
     }
     let active = true;
+    touched.current = false;
     (async () => {
       try {
         let ids = await getFavouriteIds();
@@ -42,7 +45,7 @@ export default function useFavourite(recipeId) {
           ids = [...ids, recipeId];
           toast('Saved to Favourites');
         }
-        if (active) setSaved(ids.includes(recipeId));
+        if (active && !touched.current) setSaved(ids.includes(recipeId));
       } catch {
         // Leave the button in its unsaved state; pressing it again surfaces any error.
       }
@@ -58,6 +61,7 @@ export default function useFavourite(recipeId) {
       setPromptOpen(true);
       return;
     }
+    touched.current = true;
     const next = !saved;
     setSaved(next);
     setBusy(true);
@@ -79,6 +83,9 @@ export default function useFavourite(recipeId) {
     toggle,
     promptOpen,
     closePrompt: () => setPromptOpen(false),
-    markSaved: () => setSaved(true), // adding to a collection also saves to Favourites
+    markSaved: () => {
+      touched.current = true;
+      setSaved(true);
+    }, // adding to a collection also saves to Favourites
   };
 }

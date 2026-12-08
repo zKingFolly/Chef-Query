@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { Analytics } from '@vercel/analytics/react';
 // Self-hosted fonts (no requests to Google). Boldonse has a single weight; Prompt loads only
 // the weights the UI uses.
 import '@fontsource/boldonse';
@@ -38,6 +39,8 @@ createRoot(document.getElementById('root')).render(
           </AuthProvider>
         </ThemeProvider>
       </BrowserRouter>
+      {/* Vercel Web Analytics: page views, no cookies; only reports on the deployed site */}
+      <Analytics />
     </MotionConfig>
   </StrictMode>,
 );

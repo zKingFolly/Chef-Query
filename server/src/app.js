@@ -12,7 +12,8 @@ import { userDataRouter } from './routes/userData.js';
 
 export const app = express();
 app.disable('x-powered-by');
-if (env.nodeEnv === 'production') app.set('trust proxy', 1);
+// Behind Vercel's proxies (client rewrite -> API), so secure cookies see HTTPS.
+if (env.nodeEnv === 'production') app.set('trust proxy', true);
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigins, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
